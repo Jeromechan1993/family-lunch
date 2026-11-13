@@ -88,6 +88,44 @@ footer { color: var(--muted); font-size: 12px; margin-top: 22px; }
   .meal { grid-template-columns: 1fr; }
   .dish { padding: 7px 9px; }
 }
+
+.hero { min-height: 0; padding: 17px 22px; }
+.hero .eyebrow, .hero-art { display: none; }
+h1 { font-size: 29px; }
+.hero p { font-size: 13px; margin-top: 4px; }
+button, select { min-height: 44px; }
+#day-nav { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px; margin: 0 0 9px; }
+#day-nav button { min-width: 0; padding: 4px 1px; line-height: 1.3; }
+#day-nav small { display: block; font-size: 12px; font-weight: 400; margin-top: 2px; }
+#day-nav [aria-pressed="true"] { background: var(--green); color: white; border-color: var(--green); }
+.day-actions { display: flex; gap: 8px; margin-top: 10px; }
+.day-actions button { flex: 1; }
+.record { margin-top: 10px; }
+.record-buttons { flex-wrap: wrap; }
+textarea { font-size: 16px; }
+#status:empty { display: none; }
+.layout { margin-top: 12px; }
+.quick-nav { display: none; }
+@media (max-width: 820px) {
+  main { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  .schedule, aside { display: block; }
+  aside > section + section { margin-top: 12px; }
+  #menu-heading { margin-bottom: 8px; }
+  .quick-nav { display: flex; position: fixed; z-index: 3; inset: auto 0 0; padding: 4px 12px max(4px,env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--panel); }
+  .quick-nav a { flex: 1; text-align: center; padding: 10px; min-height: 44px; font-weight: 650; color: var(--green); text-decoration: none; }
+}
+@media (max-width: 510px) {
+  .hero { padding: 12px 15px; border-radius: 13px; }
+  .toolbar { margin-top: 9px; gap: 5px; }
+  .week-nav { gap: 4px; }
+  .week-nav button { padding-inline: 5px; }
+  .icon { width: 30px; }
+  #week-label { min-width: 85px; font-size: 13px; }
+  .generate { width: auto; }
+  .generate button { padding-inline: 8px; font-size: 14px; }
+  .dish { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 7px; }
+  .dish p { grid-column: 1 / -1; }
+}
 </style>
 
 
@@ -111,9 +149,6 @@ footer { color: var(--muted); font-size: 12px; margin-top: 22px; }
       <button id="today" class="quiet">回本周</button>
     </div>
     <div class="generate">
-      <label class="sr-only" for="generate-day">要生成菜单的日期</label>
-      <select id="generate-day"></select>
-      <button id="generate-one">随机一天</button>
       <button id="generate-week" class="primary">随机一周</button>
     </div>
   </section>
@@ -122,26 +157,25 @@ footer { color: var(--muted); font-size: 12px; margin-top: 22px; }
   <div class="layout">
     <section class="schedule" aria-labelledby="menu-heading">
       <h2 id="menu-heading">午餐菜单</h2>
+      <nav id="day-nav" aria-label="查看日期"></nav>
       <div id="days"></div>
-    </section>
-
-    <aside>
-      <section class="panel record">
-        <h2>记录实际吃了什么</h2>
-        <p>每道菜用顿号或换行分开。保存后，这些菜会从本周随机菜单里排除。</p>
+      <section id="record-panel" class="panel record" hidden>
+        <div class="section-heading"><h2 id="record-title">记录实吃</h2><button id="cancel-record" class="quiet" type="button">收起</button></div>
         <form id="record-form">
-          <label class="sr-only" for="record-day">记录哪一天</label>
-          <select id="record-day"></select>
           <label class="sr-only" for="actual">实际菜名</label>
-          <textarea id="actual" rows="3" placeholder="例如：土豆烧鸡、番茄炒蛋、蒜蓉油麦菜" maxlength="600"></textarea>
+          <textarea id="actual" rows="2" placeholder="输入菜名，用顿号或换行分开" maxlength="600"></textarea>
           <div class="record-buttons">
             <button type="submit" class="primary">保存实吃</button>
+            <button id="save-plan" type="button">照菜单吃了</button>
             <button id="remove-record" type="button" class="quiet" hidden>清除记录</button>
           </div>
         </form>
       </section>
+      <button id="copy-menu" class="quiet" type="button">复制本周菜单</button>
+    </section>
 
-      <section class="panel shopping">
+    <aside>
+      <section class="panel shopping" id="shopping">
         <div class="section-heading">
           <h2>合并采购清单</h2>
           <button id="copy-list" class="quiet" disabled>复制</button>
@@ -156,6 +190,8 @@ footer { color: var(--muted); font-size: 12px; margin-top: 22px; }
       </section>
     </aside>
   </div>
+  <textarea id="copy-fallback" aria-label="可手动复制的内容" readonly rows="5" hidden></textarea>
+  <nav class="quick-nav" aria-label="快捷导航"><a href="#menu-heading">午餐菜单</a><a href="#shopping">采购清单</a></nav>
   <footer>用量按 3 人份净重估算。食材为盒马、朴朴常见品类，到货以门店为准。菜单和实吃记录保存在当前浏览器。</footer>
 </main>
 <script>
@@ -286,7 +322,7 @@ const iso = date => date.toISOString().slice(0,10);
 const shortDate = date => (date.getUTCMonth() + 1) + '/' + date.getUTCDate();
 let monday = currentMonday();
 let selection = Math.min(4, (shanghaiToday().getUTCDay() + 6) % 7);
-let recordDay = 0;
+let recordDay = null;
 function week() {
   return data[iso(monday)] ??= weekdays.map(() => ({actual:[], plan:[]}));
 }
@@ -301,15 +337,6 @@ function element(tag, text, className) {
   if (text) node.textContent = text;
   if (className) node.className = className;
   return node;
-}
-function setOptions(select, selected, disableActual = false) {
-  select.replaceChildren(...weekdays.map((_, index) => {
-    const recorded = week()[index].actual.length > 0;
-    const option = new Option(describeDay(index) + (recorded ? '（已记录）' : ''),index);
-    if (disableActual && recorded) option.disabled = true;
-    return option;
-  }));
-  select.value = selected;
 }
 function formatAmount(item) {
   return item.name + ' ' + item.amount + ' ' + item.unit;
@@ -328,19 +355,6 @@ function renderDays() {
     const title = element('h3',describeDay(index));
     title.append(element('span',actual.length ? '实际吃了' : plan.length ? '三人份' : '待安排'));
     head.append(title);
-    const button = element('button',actual.length ? '编辑记录' : plan.length ? '换一天' : '生成当天','quiet');
-    button.type = 'button';
-    button.addEventListener('click',() => {
-      if (actual.length) {
-        recordDay = index;
-        renderRecord();
-        $('actual').focus();
-      } else {
-        selection = index;
-        draw([index]);
-      }
-    });
-    head.append(button);
     card.append(head);
     if (actual.length) {
       card.append(element('p',actual.join('、'),'actual-list'));
@@ -351,15 +365,46 @@ function renderDays() {
     } else {
       card.append(element('p','可以单独随机这一天，也可以一次生成整周。'));
     }
+    const actions = element('div','','day-actions');
+    if (!actual.length) {
+      const drawButton = element('button',plan.length ? '换一天' : '生成这一天',plan.length ? '' : 'primary');
+      drawButton.onclick = () => { closeRecord(); draw([index]); };
+      actions.append(drawButton);
+    }
+    const recordButton = element('button',actual.length ? '编辑实吃' : '记实吃');
+    recordButton.onclick = () => openRecord(index);
+    actions.append(recordButton);
+    card.append(actions);
     return card;
   });
-  $('days').replaceChildren(...dayCards);
+  $('days').replaceChildren(dayCards[selection]);
+  $('day-nav').replaceChildren(...weekdays.map((day,index) => {
+    const button = element('button',day);
+    const info = week()[index];
+    button.append(element('small',info.actual.length ? '已吃' : shortDate(datePlus(monday,index))));
+    button.setAttribute('aria-pressed',String(index === selection));
+    button.onclick = () => {
+      selection = index;
+      closeRecord();
+      renderDays();
+    };
+    return button;
+  }));
+  $('copy-menu').disabled = !week().some(day => day.actual.length || day.plan.length);
 }
-function renderRecord() {
-  setOptions($('record-day'), recordDay);
-  const {actual} = week()[recordDay];
+function openRecord(index) {
+  recordDay = index;
+  const {actual,plan} = week()[index];
+  $('record-title').textContent = weekdays[index] + '实吃记录';
   $('actual').value = actual.join('、');
+  $('save-plan').hidden = !plan.length;
   $('remove-record').hidden = !actual.length;
+  $('record-panel').hidden = false;
+  $('record-panel').scrollIntoView({block:'nearest'});
+}
+function closeRecord() {
+  recordDay = null;
+  $('record-panel').hidden = true;
 }
 let shoppingText = '';
 function renderShopping() {
@@ -411,11 +456,8 @@ function renderShopping() {
 }
 function render(resetRecord = false) {
   $('week-label').textContent = monday.getUTCFullYear() + ' · ' + shortDate(monday) + '–' + shortDate(datePlus(monday,4));
-  const firstAvailable = week().findIndex(day => !day.actual.length);
-  if (week()[selection]?.actual.length) selection = firstAvailable < 0 ? 0 : firstAvailable;
-  setOptions($('generate-day'),selection,true);
-  ['generate-one','generate-week','generate-day'].forEach(id => $(id).disabled = firstAvailable < 0);
-  if (resetRecord) renderRecord();
+  $('generate-week').disabled = week().every(day => day.actual.length);
+  if (resetRecord) closeRecord();
   renderDays();
   renderShopping();
 }
@@ -481,23 +523,28 @@ function draw(targets) {
 function switchWeek(date) {
   monday = date;
   selection = 0;
-  recordDay = 0;
   render(true);
   setStatus('');
 }
 $('previous').onclick = () => switchWeek(datePlus(monday,-7));
 $('next').onclick = () => switchWeek(datePlus(monday,7));
 $('today').onclick = () => switchWeek(currentMonday());
-$('generate-day').onchange = event => { selection = Number(event.target.value); };
-$('generate-one').onclick = () => draw([selection]);
-$('generate-week').onclick = () => draw([0,1,2,3,4]);
-$('record-day').onchange = event => {
-  recordDay = Number(event.target.value);
-  renderRecord();
+$('generate-week').onclick = () => {
+  closeRecord();
+  draw([0,1,2,3,4]);
+};
+$('cancel-record').onclick = closeRecord;
+$('save-plan').onclick = () => {
+  if (recordDay === null) return;
+  const plan = week()[recordDay].plan;
+  saveActual(plan.map(id => recipeById.get(id).name));
 };
 $('record-form').onsubmit = event => {
   event.preventDefault();
-  const actual = parseActual($('actual').value);
+  saveActual(parseActual($('actual').value));
+};
+function saveActual(actual) {
+  if (recordDay === null) return;
   if (!actual.length) {
     setStatus('请先填写至少一道菜。');
     $('actual').focus();
@@ -513,25 +560,37 @@ $('record-form').onsubmit = event => {
   render(true);
   const detail = conflicts.length ? '，' + conflicts.map(day => weekdays[day]).join('、') + (replaced ? '的撞菜菜单已更新' : '的撞菜菜单已清除') : '';
   setStatus('已保存' + weekdays[index] + '实吃记录' + detail + '。');
-};
+}
 $('remove-record').onclick = () => {
-  week()[recordDay].actual = [];
+  const index = recordDay;
+  if (index === null) return;
+  week()[index].actual = [];
   persist();
   render(true);
-  setStatus('已清除' + weekdays[recordDay] + '实吃记录，可以重新生成当天菜单。');
+  setStatus('已清除' + weekdays[index] + '实吃记录，可以重新生成当天菜单。');
 };
-$('copy-list').onclick = async () => {
+async function copyText(text, label) {
   try {
-    await navigator.clipboard.writeText(shoppingText);
-    setStatus('已复制采购清单。');
+    await navigator.clipboard.writeText(text);
+    setStatus('已复制' + label + '。');
   } catch {
-    const range = document.createRange();
-    range.selectNodeContents($('shopping-list'));
-    const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-    setStatus('采购清单已选中，可以手动复制。');
+    const box = $('copy-fallback');
+    box.hidden = false;
+    document.activeElement.after(box);
+    box.value = text;
+    box.focus();
+    box.select();
+    box.setSelectionRange(0,text.length);
+    setStatus('内容已选中，请长按复制。');
   }
+}
+$('copy-list').onclick = () => copyText(shoppingText,'采购清单');
+$('copy-menu').onclick = () => {
+  const lines = week().flatMap(({actual,plan}, index) => {
+    const dishes = actual.length ? actual : plan.map(id => recipeById.get(id).name);
+    return dishes.length ? [describeDay(index) + '　' + dishes.join('、')] : [];
+  });
+  copyText('一周家常午饭（3 人份）\n' + lines.join('\n'),'本周菜单');
 };
 render(true);
 </script>
