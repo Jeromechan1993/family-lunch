@@ -2,198 +2,84 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="三人份工作日菜单、实吃记录和合并采购清单">
-<title>一周家常午饭</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="三人份工作日午餐菜单、实吃记录和采购清单">
+<title>我家午饭</title>
 <style>
-:root {
-  color-scheme: light;
-  --paper: #f7f4eb;
-  --panel: #fffdf8;
-  --ink: #252c22;
-  --muted: #596154;
-  --line: #deded0;
-  --green: #2d503c;
-  --light: #e7eee1;
-  --orange: #f5c481;
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.6 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
-main { max-width: 1260px; padding: 28px 42px; margin: auto; }
-.hero { display: flex; min-height: 203px; justify-content: space-between; align-items: center; position: relative; overflow: hidden; background: var(--green); color: #fffdf5; padding: 28px 42px; border-radius: 24px; }
-.hero-copy { position: relative; z-index: 1; }
-.hero p { margin: 8px 0 0; color: #e0eddb; }
-.hero .eyebrow { margin: 0 0 5px; font-size: 13px; letter-spacing: .16em; }
-h1 { margin: 0; font-size: clamp(35px, 5vw, 57px); line-height: 1.2; font-family: "Songti SC", SimSun, Georgia, serif; letter-spacing: .045em; }
-h2 { margin: 0; font-size: 20px; line-height: 1.4; }
-h3 { margin: 0; font-size: 16px; }
-.hero-art { width: 218px; height: 145px; position: relative; margin-right: 22px; flex: 0 0 218px; }
-.bowl { width: 136px; height: 136px; border: 9px solid #fff4d9; border-radius: 50%; background: #e4a664; position: absolute; left: 23px; top: 4px; box-shadow: 0 0 0 1px #f6dba6, 8px 8px 0 #213c2c, inset 0 0 0 4px #c98c4e; }
-.bowl i { width: 32px; height: 16px; background: #567847; position: absolute; top: 32px; left: 24px; border-radius: 80% 10% 80% 10%; transform: rotate(20deg); }
-.bowl i:nth-child(2) { top: 63px; left: 54px; background: #a74729; transform: rotate(-25deg); }
-.bowl i:nth-child(3) { top: 55px; left: 31px; background: #faf0ce; transform: rotate(-32deg); }
-.chopsticks { position: absolute; width: 126px; height: 5px; border-radius: 10px; background: #f4c788; box-shadow: 0 12px #f4c788; transform: rotate(-59deg); right: -14px; top: 62px; }
-.toolbar, .week-nav, .generate, .section-heading, .day-heading, .record-buttons { display: flex; align-items: center; gap: 9px; }
-.toolbar, .section-heading, .day-heading { justify-content: space-between; }
-.toolbar { margin-top: 20px; flex-wrap: wrap; }
-button, select, textarea { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
-button, select { min-height: 40px; padding: 5px 12px; }
-button { cursor: pointer; font-weight: 650; }
-button:hover:not(:disabled) { background: var(--light); }
-button:disabled { opacity: .55; cursor: default; }
-:focus-visible { outline: 2px solid #a35d26; outline-offset: 2px; }
-button.primary { color: #fff; background: var(--green); border-color: var(--green); }
-button.primary:hover:not(:disabled) { background: #3b674e; }
-button.quiet { background: transparent; border-color: transparent; color: var(--green); }
-.icon { padding: 0; width: 36px; font-size: 23px; line-height: 1; }
-#week-label { text-align: center; min-width: 116px; font-weight: 650; }
-#status { margin: 4px 0 12px; color: var(--green); min-height: 24px; }
-.layout { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(275px, 1fr); align-items: start; gap: 20px; }
-.schedule h2 { margin: 0 0 11px; }
-#days, aside { display: grid; gap: 12px; min-width: 0; }
-.panel, .day { background: var(--panel); border: 1px solid var(--line); border-radius: 15px; }
-.panel { padding: 16px; }
-.panel p { margin: 7px 0 11px; color: var(--muted); font-size: 14px; }
-.day { padding: 12px 14px; }
-.day-heading { margin-bottom: 9px; }
-.day-heading span { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 8px; }
-.day-heading button { min-height: 30px; padding: 1px 7px; font-size: 13px; }
-.meal { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
-.dish { padding: 9px 8px; background: #f3f3e9; border-radius: 8px; overflow-wrap: anywhere; }
-.dish:last-child { background: #edf2e8; }
-.dish small { color: var(--green); display: block; }
-.dish strong { display: block; margin: 2px 0; }
-.dish p, .day p { margin: 0; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
-.day .actual-list { font-size: 15px; color: var(--ink); }
-.record select, textarea { width: 100%; margin-bottom: 8px; }
-textarea { display: block; padding: 8px 10px; resize: vertical; }
-dl { margin: 0; }
-dt { font-weight: 650; color: var(--green); margin-top: 8px; }
-dd { margin: 0; overflow-wrap: anywhere; color: var(--muted); font-size: 14px; }
-footer { color: var(--muted); font-size: 12px; margin-top: 22px; }
-[hidden] { display: none !important; }
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
-@media (max-width: 820px) {
-  main { padding: 18px; }
-  .layout { grid-template-columns: 1fr; }
-  .schedule, aside { display: contents; }
-  .record { grid-row: 1; }
-  #menu-heading { margin: 0; }
-}
-@media (max-width: 510px) {
-  main { padding: 12px; }
-  .hero { min-height: 155px; padding: 19px; }
-  .hero-art { position: absolute; right: -92px; top: 6px; opacity: .45; transform: scale(.72); }
-  .generate { width: 100%; flex-wrap: wrap; }
-  .meal { grid-template-columns: 1fr; }
-  .dish { padding: 7px 9px; }
-}
-
-.hero { min-height: 0; padding: 17px 22px; }
-.hero .eyebrow, .hero-art { display: none; }
-h1 { font-size: 29px; }
-.hero p { font-size: 13px; margin-top: 4px; }
-button, select { min-height: 44px; }
-#day-nav { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 5px; margin: 0 0 9px; }
-#day-nav button { min-width: 0; padding: 4px 1px; line-height: 1.3; }
-#day-nav small { display: block; font-size: 12px; font-weight: 400; margin-top: 2px; }
-#day-nav [aria-pressed="true"] { background: var(--green); color: white; border-color: var(--green); }
-.day-actions { display: flex; gap: 8px; margin-top: 10px; }
-.day-actions button { flex: 1; }
-.record { margin-top: 10px; }
-.record-buttons { flex-wrap: wrap; }
-textarea { font-size: 16px; }
-#status:empty { display: none; }
-.layout { margin-top: 12px; }
-.quick-nav { display: none; }
-@media (max-width: 820px) {
-  main { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
-  .schedule, aside { display: block; }
-  aside > section + section { margin-top: 12px; }
-  #menu-heading { margin-bottom: 8px; }
-  .quick-nav { display: flex; position: fixed; z-index: 3; inset: auto 0 0; padding: 4px 12px max(4px,env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--panel); }
-  .quick-nav a { flex: 1; text-align: center; padding: 10px; min-height: 44px; font-weight: 650; color: var(--green); text-decoration: none; }
-}
-@media (max-width: 510px) {
-  .hero { padding: 12px 15px; border-radius: 13px; }
-  .toolbar { margin-top: 9px; gap: 5px; }
-  .week-nav { gap: 4px; }
-  .week-nav button { padding-inline: 5px; }
-  .icon { width: 30px; }
-  #week-label { min-width: 85px; font-size: 13px; }
-  .generate { width: auto; }
-  .generate button { padding-inline: 8px; font-size: 14px; }
-  .dish { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 7px; }
-  .dish p { grid-column: 1 / -1; }
-}
+:root{color-scheme:light;--paper:#f7f4eb;--card:#fffdf7;--ink:#202a21;--muted:#545e52;--green:#244c35;--soft:#e7ece0;--line:#d6dace;--accent:#944a21;--accent-bg:#fff3e8;font:16px/1.45 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink)}
+button,input,select,textarea{font:inherit}
+button{min-height:46px;cursor:pointer;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--green);padding:8px 12px}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #a6582d;outline-offset:2px}
+.primary{background:var(--green);color:white;border-color:var(--green);font-weight:700}
+.quiet{background:transparent}
+.accent{border-color:#be805c;background:var(--accent-bg);color:var(--accent)}
+#site{max-width:690px;margin:0 auto}
+header{padding:12px 16px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1,h2,h3,p{margin:0}
+h1{font-size:27px;color:var(--green);font-family:"Songti SC",SimSun,serif}
+h2{font-size:22px;color:var(--green)}
+h3{font-size:17px}
+small,.muted{font-size:14px;color:var(--muted)}
+main{padding:0 14px 106px;padding-bottom:calc(106px + env(safe-area-inset-bottom,0px))}
+.heading,.row,.inline,.segment,.actions{display:flex;gap:8px;align-items:center}
+.heading,.row{justify-content:space-between}
+.heading{margin:4px 0 9px}
+.actions{flex-wrap:wrap;margin:10px 0}
+.segment{margin:10px 0}
+.segment button{flex:1}
+.pressed,[aria-current="page"]{background:var(--soft);border-color:#9aab97;font-weight:700}
+.card,.dish-list{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:0 0 9px;overflow:hidden}
+.card-body{padding:11px 13px}
+.dish{display:flex;align-items:center;gap:8px;padding:6px 10px;min-height:60px}
+.dish+.dish,.shop-row+.shop-row{border-top:1px solid var(--line)}
+.dish .name{flex:1;min-width:0;text-align:left;background:transparent;border:0;padding:4px 0;color:var(--ink);overflow-wrap:anywhere;font-weight:700}
+.dish .name small{display:block;font-weight:400}
+.dish .accent{flex:none}
+.days button{padding:5px;min-width:0;font-size:15px}
+.day-open{width:100%;text-align:left;border:0;border-radius:0;padding:9px 12px;display:grid;grid-template-columns:70px 1fr;align-items:center;gap:9px}
+.day-open strong{display:block}
+.day-open span:last-child{color:var(--ink);font-size:15px}
+.tag{font-size:13px;font-weight:600;color:var(--green);background:var(--soft);border-radius:6px;padding:2px 6px;display:inline-block}
+.shop-title{padding:8px 12px;background:var(--soft);color:var(--green)}
+.shop-row{min-height:52px;display:flex;gap:10px;align-items:center;padding:7px 12px;cursor:pointer}
+.shop-row input{width:22px;height:22px;margin:0;accent-color:var(--green);flex:none}
+.shop-row span{flex:1;min-width:0}
+.shop-row small{display:block}
+.shop-row strong{white-space:nowrap}
+.fixed{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:690px;background:var(--paper);border-top:1px solid var(--line);z-index:2;padding-bottom:env(safe-area-inset-bottom,0px)}
+#quick{padding:7px 14px 0}
+#quick button{width:100%}
+nav{display:flex;gap:6px;padding:6px 13px}
+nav button{flex:1;min-height:48px;border-color:transparent;background:transparent;font-size:16px}
+nav button[aria-current]{border-color:#afbcaa;background:var(--soft)}
+#notice{min-height:0;color:var(--green);font-size:14px;margin:5px 0}
+#notice:empty{display:none}
+dialog{border:1px solid var(--line);border-radius:16px 16px 0 0;background:var(--card);color:var(--ink);width:min(100%,690px);max-width:none;max-height:87vh;margin:auto auto 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto}
+dialog::backdrop{background:#14251db0}
+dialog section>p{margin:7px 0}
+dialog header{padding:0 0 8px}
+textarea,select,input[type=search]{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:white}
+textarea{min-height:93px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.candidate{width:100%;text-align:left;display:block;margin:5px 0}
+.candidate small{display:block}
+[hidden]{display:none!important}
+@media(max-height:550px){.dish{min-height:50px}.heading{margin-block:2px 6px}header{padding-block:6px}}
 </style>
-
-
 </head>
 <body>
-<main>
-  <header class="hero">
-    <div class="hero-copy">
-      <p class="eyebrow">家庭午餐计划</p>
-      <h1>一周家常午饭</h1>
-      <p>每天 3 人份 · 两道主荤 + 一道配菜或汤</p>
-    </div>
-    <div class="hero-art" aria-hidden="true"><div class="bowl"><i></i><i></i><i></i></div><div class="chopsticks"></div></div>
-  </header>
-
-  <section class="toolbar" aria-label="选择周次与生成菜单">
-    <div class="week-nav">
-      <button id="previous" class="icon" aria-label="上一周">‹</button>
-      <span id="week-label"></span>
-      <button id="next" class="icon" aria-label="下一周">›</button>
-      <button id="today" class="quiet">回本周</button>
-    </div>
-    <div class="generate">
-      <button id="generate-week" class="primary">随机一周</button>
-    </div>
-  </section>
-  <p id="status" role="status"></p>
-
-  <div class="layout">
-    <section class="schedule" aria-labelledby="menu-heading">
-      <h2 id="menu-heading">午餐菜单</h2>
-      <nav id="day-nav" aria-label="查看日期"></nav>
-      <div id="days"></div>
-      <section id="record-panel" class="panel record" hidden>
-        <div class="section-heading"><h2 id="record-title">记录实吃</h2><button id="cancel-record" class="quiet" type="button">收起</button></div>
-        <form id="record-form">
-          <label class="sr-only" for="actual">实际菜名</label>
-          <textarea id="actual" rows="2" placeholder="输入菜名，用顿号或换行分开" maxlength="600"></textarea>
-          <div class="record-buttons">
-            <button type="submit" class="primary">保存实吃</button>
-            <button id="save-plan" type="button">照菜单吃了</button>
-            <button id="remove-record" type="button" class="quiet" hidden>清除记录</button>
-          </div>
-        </form>
-      </section>
-      <button id="copy-menu" class="quiet" type="button">复制本周菜单</button>
-    </section>
-
-    <aside>
-      <section class="panel shopping" id="shopping">
-        <div class="section-heading">
-          <h2>合并采购清单</h2>
-          <button id="copy-list" class="quiet" disabled>复制</button>
-        </div>
-        <p>按待做菜单汇总，优先搜净菜、原味切配和去骨鱼片。</p>
-        <div id="shopping-list"></div>
-      </section>
-
-      <section class="panel storage">
-        <h2>冰箱库存提醒</h2>
-        <div id="storage-notes"></div>
-      </section>
-    </aside>
-  </div>
-  <textarea id="copy-fallback" aria-label="可手动复制的内容" readonly rows="5" hidden></textarea>
-  <nav class="quick-nav" aria-label="快捷导航"><a href="#menu-heading">午餐菜单</a><a href="#shopping">采购清单</a></nav>
-  <footer>用量按 3 人份净重估算。食材为盒马、朴朴常见品类，到货以门店为准。菜单和实吃记录保存在当前浏览器。</footer>
-</main>
+<div id="site">
+<header><h1>我家午饭</h1><button type="button" id="options" class="quiet">更多</button></header>
+<main><p id="notice" role="status"></p><div id="content"></div></main>
+<div class="fixed">
+<div id="quick" hidden></div>
+<nav aria-label="主要导航"><button data-page="today">今天</button><button data-page="week">本周</button><button data-page="shop">买菜</button></nav>
+</div>
+</div>
+<dialog id="sheet" aria-labelledby="sheet-title"><header><h2 id="sheet-title"></h2><form method="dialog"><button aria-label="关闭">关闭</button></form></header><section id="sheet-body"></section></dialog>
 <script>
 const categories = ['肉类','海鲜','蔬菜','主食','蛋奶','调料','半成品'];
 const pantry = {};
@@ -275,324 +161,479 @@ function recipe([name,type,ingredients,aliases], index, main) {
     }),
   };
 }
-</script>
-<script>
-const $ = id => document.getElementById(id);
+
+const regionalRecipes = [{"id":"regional-01","cuisine":"川味","name":"鱼香肉丝","slot":"主荤","protein":"猪","heat":"微辣","minutes":25,"chili":"另放","ingredients":[{"name":"猪里脊丝","amount":280,"unit":"克"},{"name":"泡发木耳","amount":80,"unit":"克"},{"name":"胡萝卜","amount":100,"unit":"克"},{"name":"青椒","amount":80,"unit":"克"},{"name":"泡椒","amount":15,"unit":"克"},{"name":"米醋","amount":15,"unit":"毫升"},{"name":"白糖","amount":10,"unit":"克"},{"name":"生抽","amount":10,"unit":"毫升"},{"name":"淀粉","amount":8,"unit":"克"},{"name":"蒜","amount":10,"unit":"克"},{"name":"食用油","amount":12,"unit":"毫升"}],"method":"肉丝用生抽和淀粉抓匀炒熟。炒配菜后回锅调味，泡椒按需放。"},{"id":"regional-02","cuisine":"川味","name":"宫保鸡丁","slot":"主荤","protein":"鸡","heat":"微辣","minutes":25,"chili":"另放","ingredients":[{"name":"去骨鸡腿肉","amount":320,"unit":"克"},{"name":"熟花生","amount":40,"unit":"克"},{"name":"小葱","amount":30,"unit":"克"},{"name":"干辣椒","amount":4,"unit":"克"},{"name":"米醋","amount":12,"unit":"毫升"},{"name":"生抽","amount":12,"unit":"毫升"},{"name":"白糖","amount":8,"unit":"克"},{"name":"淀粉","amount":8,"unit":"克"},{"name":"食用油","amount":12,"unit":"毫升"}],"method":"鸡腿丁抓浆炒熟，倒入糖醋汁收浓，花生出锅前拌入。"},{"id":"regional-03","cuisine":"川味","name":"回锅肉","slot":"主荤","protein":"猪","heat":"中辣","minutes":35,"chili":"另做不辣版","ingredients":[{"name":"五花肉片","amount":320,"unit":"克"},{"name":"蒜苗","amount":180,"unit":"克"},{"name":"郫县豆瓣酱","amount":20,"unit":"克"},{"name":"生抽","amount":5,"unit":"毫升"},{"name":"姜","amount":10,"unit":"克"},{"name":"食用油","amount":5,"unit":"毫升"}],"method":"五花肉先煮熟，再煸出油。下豆瓣炒香，放蒜苗快炒。"},{"id":"regional-04","cuisine":"川味","name":"泡椒牛肉丝","slot":"主荤","protein":"牛","heat":"中辣","minutes":20,"chili":"另做不辣版","ingredients":[{"name":"牛肉片","amount":300,"unit":"克"},{"name":"芹菜","amount":160,"unit":"克"},{"name":"泡椒","amount":35,"unit":"克"},{"name":"姜","amount":8,"unit":"克"},{"name":"生抽","amount":10,"unit":"毫升"},{"name":"淀粉","amount":8,"unit":"克"},{"name":"食用油","amount":12,"unit":"毫升"}],"method":"牛肉切丝抓浆滑炒。泡椒和芹菜炒香后合炒至熟。"},{"id":"regional-05","cuisine":"川味","name":"豆瓣烧鱼片","slot":"主荤","protein":"鱼","heat":"中辣","minutes":25,"chili":"另做不辣版","ingredients":[{"name":"去骨鲈鱼片","amount":350,"unit":"克"},{"name":"豆腐","amount":200,"unit":"克"},{"name":"郫县豆瓣酱","amount":20,"unit":"克"},{"name":"姜","amount":10,"unit":"克"},{"name":"葱","amount":15,"unit":"克"},{"name":"食用油","amount":10,"unit":"毫升"}],"method":"炒香姜和豆瓣，加水煮豆腐，再下鱼片煮熟。"},{"id":"regional-06","cuisine":"川味","name":"麻婆豆腐","slot":"半荤","protein":"猪","heat":"中辣","minutes":20,"chili":"另做不辣版","ingredients":[{"name":"嫩豆腐","amount":400,"unit":"克"},{"name":"猪肉末","amount":90,"unit":"克"},{"name":"郫县豆瓣酱","amount":20,"unit":"克"},{"name":"花椒粉","amount":2,"unit":"克"},{"name":"淀粉","amount":8,"unit":"克"},{"name":"蒜","amount":8,"unit":"克"},{"name":"食用油","amount":10,"unit":"毫升"}],"method":"肉末炒熟后加豆瓣与水烧豆腐，勾薄芡，出锅撒花椒粉。"},{"id":"regional-07","cuisine":"川味","name":"蒜泥白肉拌黄瓜","slot":"半荤","protein":"猪","heat":"微辣","minutes":35,"chili":"另放","ingredients":[{"name":"五花肉片","amount":160,"unit":"克"},{"name":"黄瓜","amount":280,"unit":"克"},{"name":"蒜","amount":15,"unit":"克"},{"name":"生抽","amount":15,"unit":"毫升"},{"name":"米醋","amount":10,"unit":"毫升"},{"name":"辣椒油","amount":10,"unit":"毫升"},{"name":"姜","amount":8,"unit":"克"}],"method":"五花肉煮熟切薄，和黄瓜装盘，蒜汁与辣椒油可分开。"},{"id":"regional-08","cuisine":"川味","name":"炝炒莲白","slot":"素菜","protein":null,"heat":"微辣","minutes":12,"chili":"另放","ingredients":[{"name":"包菜","amount":400,"unit":"克"},{"name":"蒜","amount":8,"unit":"克"},{"name":"干辣椒","amount":5,"unit":"克"},{"name":"米醋","amount":8,"unit":"毫升"},{"name":"盐","amount":2,"unit":"克"},{"name":"食用油","amount":12,"unit":"毫升"}],"method":"包菜撕片，大火炒至断生，按口味加干辣椒或蘸辣油。"},{"id":"regional-09","cuisine":"湘味","name":"辣椒炒肉","slot":"主荤","protein":"猪","heat":"中辣","minutes":20,"chili":"另做不辣版","ingredients":[{"name":"猪里脊丝","amount":230,"unit":"克"},{"name":"五花肉片","amount":100,"unit":"克"},{"name":"螺丝椒","amount":200,"unit":"克"},{"name":"生抽","amount":12,"unit":"毫升"},{"name":"蒜","amount":12,"unit":"克"},{"name":"食用油","amount":8,"unit":"毫升"}],"method":"肥肉煸油，瘦肉炒熟，再加螺丝椒和蒜快炒。"},{"id":"regional-10","cuisine":"湘味","name":"小炒黄牛肉","slot":"主荤","protein":"牛","heat":"中辣","minutes":20,"chili":"另做不辣版","ingredients":[{"name":"牛肉片","amount":320,"unit":"克"},{"name":"香菜","amount":45,"unit":"克"},{"name":"小米椒","amount":20,"unit":"克"},{"name":"蒜","amount":12,"unit":"克"},{"name":"生抽","amount":12,"unit":"毫升"},{"name":"淀粉","amount":8,"unit":"克"},{"name":"食用油","amount":12,"unit":"毫升"}],"method":"牛肉抓浆滑炒至熟，放蒜和小米椒，最后拌香菜。"},{"id":"regional-11","cuisine":"湘味","name":"剁椒蒸鸡腿肉","slot":"主荤","protein":"鸡","heat":"中辣","minutes":30,"chili":"另放","ingredients":[{"name":"去骨鸡腿肉","amount":350,"unit":"克"},{"name":"剁椒","amount":35,"unit":"克"},{"name":"姜","amount":10,"unit":"克"},{"name":"生抽","amount":8,"unit":"毫升"},{"name":"淀粉","amount":6,"unit":"克"},{"name":"食用油","amount":6,"unit":"毫升"}],"method":"鸡肉抓浆后摊平蒸熟，剁椒可和鸡肉同蒸或另外蒸一小碟。"},{"id":"regional-12","cuisine":"湘味","name":"剁椒蒸鲈鱼片","slot":"主荤","protein":"鱼","heat":"中辣","minutes":20,"chili":"另放","ingredients":[{"name":"去骨鲈鱼片","amount":350,"unit":"克"},{"name":"剁椒","amount":40,"unit":"克"},{"name":"小葱","amount":15,"unit":"克"},{"name":"姜","amount":10,"unit":"克"},{"name":"生抽","amount":8,"unit":"毫升"},{"name":"食用油","amount":8,"unit":"毫升"}],"method":"鱼片铺姜蒸熟，剁椒可另蒸，盛盘时按口味加。"},{"id":"regional-13","cuisine":"湘味","name":"腊肉炒蒜苗","slot":"主荤","protein":"猪","heat":"不辣","minutes":20,"chili":"无需","ingredients":[{"name":"腊肉","amount":220,"unit":"克"},{"name":"蒜苗","amount":280,"unit":"克"},{"name":"蒜","amount":8,"unit":"克"},{"name":"食用油","amount":6,"unit":"毫升"}],"method":"腊肉按包装要求处理并炒熟，再放蒜苗炒至断生。"},{"id":"regional-14","cuisine":"湘味","name":"肉末酸豆角","slot":"半荤","protein":"猪","heat":"微辣","minutes":15,"chili":"另放","ingredients":[{"name":"酸豆角","amount":250,"unit":"克"},{"name":"猪肉末","amount":120,"unit":"克"},{"name":"蒜","amount":8,"unit":"克"},{"name":"小米椒","amount":10,"unit":"克"},{"name":"食用油","amount":10,"unit":"毫升"}],"method":"酸豆角切丁，和炒熟的肉末合炒，小米椒按需添加。"},{"id":"regional-15","cuisine":"湘味","name":"擂椒皮蛋","slot":"半荤","protein":"蛋","heat":"中辣","minutes":18,"chili":"另做不辣版","ingredients":[{"name":"螺丝椒","amount":220,"unit":"克"},{"name":"皮蛋","amount":3,"unit":"个"},{"name":"蒜","amount":12,"unit":"克"},{"name":"生抽","amount":12,"unit":"毫升"},{"name":"米醋","amount":8,"unit":"毫升"},{"name":"食用油","amount":6,"unit":"毫升"}],"method":"螺丝椒煎软去蒂，和皮蛋、蒜及调味料擂拌。"},{"id":"regional-16","cuisine":"湘味","name":"手撕茄子","slot":"素菜","protein":null,"heat":"微辣","minutes":20,"chili":"另放","ingredients":[{"name":"长茄子","amount":400,"unit":"克"},{"name":"蒜","amount":12,"unit":"克"},{"name":"小米椒","amount":10,"unit":"克"},{"name":"生抽","amount":12,"unit":"毫升"},{"name":"米醋","amount":8,"unit":"毫升"},{"name":"食用油","amount":8,"unit":"毫升"}],"method":"茄子蒸软撕条，拌蒜汁，小米椒分开上桌。"},{"id":"regional-17","cuisine":"黔味","name":"红酸汤鱼片","slot":"主荤","protein":"鱼","heat":"微辣","minutes":25,"chili":"另做不辣版","ingredients":[{"name":"去骨鲈鱼片","amount":350,"unit":"克"},{"name":"红酸汤底料","amount":100,"unit":"克"},{"name":"番茄","amount":220,"unit":"克"},{"name":"娃娃菜","amount":250,"unit":"克"},{"name":"姜","amount":8,"unit":"克"},{"name":"水","amount":550,"unit":"毫升"}],"method":"红酸汤底加水煮番茄和菜，放鱼片煮熟，浓度按包装调整。"},{"id":"regional-18","cuisine":"黔味","name":"糟辣椒炒鸡丁","slot":"主荤","protein":"鸡","heat":"中辣","minutes":20,"chili":"另做不辣版","ingredients":[{"name":"去骨鸡腿肉","amount":330,"unit":"克"},{"name":"糟辣椒","amount":35,"unit":"克"},{"name":"青椒","amount":120,"unit":"克"},{"name":"姜","amount":8,"unit":"克"},{"name":"蒜","amount":10,"unit":"克"},{"name":"生抽","amount":8,"unit":"毫升"},{"name":"食用油","amount":12,"unit":"毫升"}],"method":"鸡丁炒熟，糟辣椒炒香后和青椒翻炒。"},{"id":"regional-19","cuisine":"黔味","name":"酸汤牛肉片","slot":"主荤","protein":"牛","heat":"微辣","minutes":25,"chili":"另做不辣版","ingredients":[{"name":"牛肉片","amount":320,"unit":"克"},{"name":"红酸汤底料","amount":100,"unit":"克"},{"name":"番茄","amount":200,"unit":"克"},{"name":"金针菇","amount":150,"unit":"克"},{"name":"姜","amount":8,"unit":"克"},{"name":"水","amount":500,"unit":"毫升"}],"method":"用酸汤和番茄煮菌菇，牛肉片最后入锅煮熟。"},{"id":"regional-20","cuisine":"黔味","name":"辣子鸡（家常版）","slot":"主荤","protein":"鸡","heat":"中辣","minutes":35,"chili":"另做不辣版","ingredients":[{"name":"去骨鸡腿肉","amount":350,"unit":"克"},{"name":"糍粑辣椒酱","amount":35,"unit":"克"},{"name":"姜","amount":12,"unit":"克"},{"name":"蒜","amount":15,"unit":"克"},{"name":"生抽","amount":10,"unit":"毫升"},{"name":"食用油","amount":15,"unit":"毫升"}],"method":"煸香姜蒜与辣椒酱，下鸡块翻炒，加少量水烧熟收汁。"},{"id":"regional-21","cuisine":"黔味","name":"木姜子拌鸡丝","slot":"主荤","protein":"鸡","heat":"微辣","minutes":25,"chili":"另放","ingredients":[{"name":"鸡胸肉","amount":330,"unit":"克"},{"name":"黄瓜","amount":160,"unit":"克"},{"name":"木姜子油","amount":3,"unit":"毫升"},{"name":"生抽","amount":12,"unit":"毫升"},{"name":"米醋","amount":10,"unit":"毫升"},{"name":"小米椒","amount":8,"unit":"克"}],"method":"鸡胸肉煮熟放凉撕丝，和黄瓜、木姜子调味汁拌匀。"},{"id":"regional-22","cuisine":"黔味","name":"糟辣椒炒鸡蛋","slot":"半荤","protein":"蛋","heat":"微辣","minutes":15,"chili":"另放","ingredients":[{"name":"鸡蛋","amount":4,"unit":"个"},{"name":"糟辣椒","amount":25,"unit":"克"},{"name":"小葱","amount":15,"unit":"克"},{"name":"食用油","amount":12,"unit":"毫升"}],"method":"鸡蛋炒熟，糟辣椒炒香后拌入，也可单独盛放。"},{"id":"regional-23","cuisine":"黔味","name":"蘸水豆腐","slot":"素菜","protein":null,"heat":"微辣","minutes":15,"chili":"另放","ingredients":[{"name":"北豆腐","amount":400,"unit":"克"},{"name":"小葱","amount":15,"unit":"克"},{"name":"蒜","amount":8,"unit":"克"},{"name":"辣椒面","amount":6,"unit":"克"},{"name":"生抽","amount":12,"unit":"毫升"},{"name":"食用油","amount":10,"unit":"毫升"}],"method":"豆腐切片煎透，辣椒蘸水单独上桌。"},{"id":"regional-24","cuisine":"黔味","name":"青菜豆米汤","slot":"汤","protein":null,"heat":"不辣","minutes":25,"chili":"无需","ingredients":[{"name":"熟芸豆","amount":180,"unit":"克"},{"name":"小白菜","amount":280,"unit":"克"},{"name":"姜","amount":8,"unit":"克"},{"name":"盐","amount":2,"unit":"克"},{"name":"水","amount":750,"unit":"毫升"}],"method":"熟芸豆加水煮开，压碎少量增稠，放青菜煮熟。"},{"id":"regional-25","cuisine":"滇味","name":"薄荷牛肉","slot":"主荤","protein":"牛","heat":"微辣","minutes":20,"chili":"另放","ingredients":[{"name":"牛肉片","amount":320,"unit":"克"},{"name":"鲜薄荷","amount":35,"unit":"克"},{"name":"蒜","amount":10,"unit":"克"},{"name":"小米椒","amount":10,"unit":"克"},{"name":"生抽","amount":12,"unit":"毫升"},{"name":"淀粉","amount":8,"unit":"克"},{"name":"食用油","amount":12,"unit":"毫升"}],"method":"牛肉抓浆滑炒至熟，出锅前拌薄荷，小米椒可另放。"},{"id":"regional-26","cuisine":"滇味","name":"傣味柠檬鸡丝","slot":"主荤","protein":"鸡","heat":"微辣","minutes":25,"chili":"另放","ingredients":[{"name":"鸡胸肉","amount":330,"unit":"克"},{"name":"柠檬","amount":1,"unit":"个"},{"name":"洋葱","amount":80,"unit":"克"},{"name":"香菜","amount":20,"unit":"克"},{"name":"小米椒","amount":10,"unit":"克"},{"name":"生抽","amount":14,"unit":"毫升"}],"method":"鸡肉煮熟撕丝，加柠檬汁、洋葱与香菜拌匀。"},{"id":"regional-27","cuisine":"滇味","name":"酸腌菜炒肉片","slot":"主荤","protein":"猪","heat":"微辣","minutes":20,"chili":"另放","ingredients":[{"name":"猪里脊丝","amount":300,"unit":"克"},{"name":"云南酸腌菜","amount":150,"unit":"克"},{"name":"姜","amount":8,"unit":"克"},{"name":"蒜","amount":8,"unit":"克"},{"name":"小米椒","amount":8,"unit":"克"},{"name":"食用油","amount":12,"unit":"毫升"}],"method":"肉片炒熟后放酸腌菜合炒，小米椒可另放。"},{"id":"regional-28","cuisine":"滇味","name":"香茅蒸鱼片","slot":"主荤","protein":"鱼","heat":"不辣","minutes":20,"chili":"无需","ingredients":[{"name":"去骨鲈鱼片","amount":350,"unit":"克"},{"name":"鲜香茅","amount":20,"unit":"克"},{"name":"柠檬","amount":1,"unit":"个"},{"name":"姜","amount":8,"unit":"克"},{"name":"生抽","amount":10,"unit":"毫升"},{"name":"食用油","amount":6,"unit":"毫升"}],"method":"香茅拍松铺底，鱼片蒸熟后挤少量柠檬汁调味。"},{"id":"regional-29","cuisine":"滇味","name":"鲜菌炒鸡腿肉","slot":"主荤","protein":"鸡","heat":"不辣","minutes":25,"chili":"无需","ingredients":[{"name":"去骨鸡腿肉","amount":320,"unit":"克"},{"name":"白玉菇","amount":180,"unit":"克"},{"name":"鲜香菇","amount":100,"unit":"克"},{"name":"蒜","amount":10,"unit":"克"},{"name":"生抽","amount":12,"unit":"毫升"},{"name":"食用油","amount":12,"unit":"毫升"}],"method":"鸡腿肉和菌菇分别翻炒，再合炒至鸡肉和菌菇均熟透。"},{"id":"regional-30","cuisine":"滇味","name":"韭菜花炒鸡蛋","slot":"半荤","protein":"蛋","heat":"不辣","minutes":15,"chili":"无需","ingredients":[{"name":"韭菜花","amount":150,"unit":"克"},{"name":"鸡蛋","amount":4,"unit":"个"},{"name":"盐","amount":2,"unit":"克"},{"name":"食用油","amount":12,"unit":"毫升"}],"method":"鸡蛋炒熟盛出，韭菜花炒至断生后合炒。"},{"id":"regional-31","cuisine":"滇味","name":"傣味柠檬拌黄瓜","slot":"素菜","protein":null,"heat":"微辣","minutes":12,"chili":"另放","ingredients":[{"name":"黄瓜","amount":400,"unit":"克"},{"name":"柠檬","amount":1,"unit":"个"},{"name":"香菜","amount":10,"unit":"克"},{"name":"蒜","amount":8,"unit":"克"},{"name":"小米椒","amount":8,"unit":"克"},{"name":"盐","amount":2,"unit":"克"}],"method":"黄瓜拍开切段，用柠檬汁、蒜与盐拌匀，辣椒另放。"},{"id":"regional-32","cuisine":"滇味","name":"酸腌菜洋芋汤","slot":"汤","protein":null,"heat":"不辣","minutes":25,"chili":"无需","ingredients":[{"name":"土豆","amount":330,"unit":"克"},{"name":"云南酸腌菜","amount":100,"unit":"克"},{"name":"小葱","amount":8,"unit":"克"},{"name":"水","amount":750,"unit":"毫升"}],"method":"土豆煮软后加酸腌菜再煮几分钟，尝味后撒葱。"},{"id":"regional-33","cuisine":"粤味","name":"豉汁蒸排骨","slot":"主荤","protein":"猪","heat":"不辣","minutes":35,"chili":"无需","ingredients":[{"name":"冷鲜排骨","amount":480,"unit":"克"},{"name":"豆豉","amount":18,"unit":"克"},{"name":"蒜","amount":12,"unit":"克"},{"name":"生抽","amount":10,"unit":"毫升"},{"name":"淀粉","amount":10,"unit":"克"},{"name":"食用油","amount":8,"unit":"毫升"}],"method":"排骨用豆豉、蒜、生抽和淀粉拌匀，摊平蒸至熟透。"},{"id":"regional-34","cuisine":"粤味","name":"豉油皇虾仁","slot":"主荤","protein":"虾","heat":"不辣","minutes":20,"chili":"无需","ingredients":[{"name":"冷冻虾仁","amount":320,"unit":"克"},{"name":"洋葱","amount":120,"unit":"克"},{"name":"小葱","amount":15,"unit":"克"},{"name":"生抽","amount":12,"unit":"毫升"},{"name":"老抽","amount":4,"unit":"毫升"},{"name":"白糖","amount":5,"unit":"克"},{"name":"食用油","amount":10,"unit":"毫升"}],"method":"虾仁和洋葱炒熟，烹入酱汁收匀。"},{"id":"regional-35","cuisine":"粤味","name":"冬瓜薏米排骨汤","slot":"汤","protein":"猪","heat":"不辣","minutes":60,"chili":"无需","ingredients":[{"name":"冷鲜排骨","amount":260,"unit":"克"},{"name":"冬瓜","amount":380,"unit":"克"},{"name":"薏米","amount":45,"unit":"克"},{"name":"姜","amount":10,"unit":"克"},{"name":"盐","amount":2,"unit":"克"},{"name":"水","amount":1050,"unit":"毫升"}],"method":"泡好的薏米和焯过的排骨炖软，再加冬瓜煮透。"},{"id":"regional-36","cuisine":"粤味","name":"玉米胡萝卜排骨汤","slot":"汤","protein":"猪","heat":"不辣","minutes":55,"chili":"无需","ingredients":[{"name":"冷鲜排骨","amount":260,"unit":"克"},{"name":"玉米","amount":1,"unit":"根"},{"name":"胡萝卜","amount":200,"unit":"克"},{"name":"姜","amount":8,"unit":"克"},{"name":"盐","amount":2,"unit":"克"},{"name":"水","amount":1050,"unit":"毫升"}],"method":"排骨焯水，与玉米、胡萝卜和姜一起炖熟。"},{"id":"regional-37","cuisine":"粤味","name":"西洋菜瘦肉汤","slot":"汤","protein":"猪","heat":"不辣","minutes":35,"chili":"无需","ingredients":[{"name":"西洋菜","amount":300,"unit":"克"},{"name":"猪里脊丝","amount":180,"unit":"克"},{"name":"姜","amount":8,"unit":"克"},{"name":"盐","amount":2,"unit":"克"},{"name":"水","amount":950,"unit":"毫升"}],"method":"姜水煮开，瘦肉煮熟后加西洋菜煮透调味。"},{"id":"regional-38","cuisine":"粤味","name":"丝瓜虾仁豆腐汤","slot":"汤","protein":"虾","heat":"不辣","minutes":20,"chili":"无需","ingredients":[{"name":"丝瓜","amount":330,"unit":"克"},{"name":"冷冻虾仁","amount":120,"unit":"克"},{"name":"嫩豆腐","amount":250,"unit":"克"},{"name":"姜","amount":8,"unit":"克"},{"name":"盐","amount":2,"unit":"克"},{"name":"水","amount":800,"unit":"毫升"}],"method":"丝瓜与豆腐先煮，放虾仁煮熟后调味。"},{"id":"regional-39","cuisine":"粤味","name":"枸杞叶瘦肉汤","slot":"汤","protein":"猪","heat":"不辣","minutes":20,"chili":"无需","ingredients":[{"name":"枸杞叶","amount":230,"unit":"克"},{"name":"猪里脊丝","amount":180,"unit":"克"},{"name":"姜","amount":8,"unit":"克"},{"name":"淀粉","amount":5,"unit":"克"},{"name":"盐","amount":2,"unit":"克"},{"name":"水","amount":800,"unit":"毫升"}],"method":"瘦肉抓浆后煮熟，加入洗净的枸杞叶煮熟调味。"},{"id":"regional-40","cuisine":"粤味","name":"节瓜瑶柱汤","slot":"汤","protein":"海鲜","heat":"不辣","minutes":40,"chili":"无需","ingredients":[{"name":"节瓜","amount":480,"unit":"克"},{"name":"干贝","amount":25,"unit":"克"},{"name":"姜","amount":8,"unit":"克"},{"name":"盐","amount":2,"unit":"克"},{"name":"水","amount":950,"unit":"毫升"}],"method":"泡发干贝后与姜煮出味，再加节瓜炖软。"}];
 const weekdays = ['周一','周二','周三','周四','周五'];
-const recipeById = new Map(recipes.map(recipe => [recipe.id, recipe]));
-const normalize = name => name.normalize('NFKC').replace(/[\s\p{P}]/gu,'').toLowerCase();
-const names = new Map();
-recipes.forEach(recipe => {
-  [recipe.name, ...recipe.aliases].forEach(name => names.set(normalize(name), recipe.id));
-});
-const dishKey = name => names.get(normalize(name)) ?? normalize(name);
-const storageKey = 'family-lunch-planner-v1';
-let data = {};
-let storageAvailable = true;
-try {
-  data = JSON.parse(localStorage.getItem(storageKey)) ?? {};
-} catch {
-  storageAvailable = false;
+const recipesById = new Map(recipes.map(r => [r.id, {...r, slot:r.main ? '主荤' : r.type, protein:r.main ? r.type : null, cuisine:'家常'}]));
+const ingredientNames = {'葱':'小葱','豆腐':'北豆腐'};
+for (const recipe of regionalRecipes) {
+  recipe.ingredients = recipe.ingredients.map(i => ({...i,name:ingredientNames[i.name] ?? i.name}));
+  recipesById.set(recipe.id, recipe);
 }
-function persist() {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(data));
-    storageAvailable = true;
-  } catch {
-    storageAvailable = false;
-  }
+const dishes = [...recipesById.values()];
+const normalize = value => value.normalize('NFKC').replace(/[\s\p{P}]/gu,'').toLowerCase();
+const lookup = new Map();
+for (const dish of dishes) {
+  for (const name of [dish.name,...(dish.aliases ?? [])]) lookup.set(normalize(name),dish.id);
 }
-function shanghaiToday() {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone:'Asia/Shanghai', year:'numeric', month:'2-digit', day:'2-digit',
-  }).formatToParts(new Date());
-  const part = type => Number(parts.find(value => value.type === type).value);
-  return new Date(Date.UTC(part('year'),part('month') - 1,part('day')));
-}
-function datePlus(date, days) {
-  const result = new Date(date);
-  result.setUTCDate(result.getUTCDate() + days);
-  return result;
-}
-function currentMonday() {
-  const today = shanghaiToday();
-  return datePlus(today, -((today.getUTCDay() + 6) % 7));
+const dishKey = name => lookup.get(normalize(name)) ?? normalize(name);
+const storeKey = 'family-lunch-planner-v2';
+const oldKey = 'family-lunch-planner-v1';
+const today = () => new Date(new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format() + 'T00:00:00Z');
+function shift(date,count) {
+  const next = new Date(date);
+  next.setUTCDate(next.getUTCDate() + count);
+  return next;
 }
 const iso = date => date.toISOString().slice(0,10);
-const shortDate = date => (date.getUTCMonth() + 1) + '/' + date.getUTCDate();
-let monday = currentMonday();
-let selection = Math.min(4, (shanghaiToday().getUTCDay() + 6) % 7);
-let recordDay = null;
-function week() {
-  return data[iso(monday)] ??= weekdays.map(() => ({actual:[], plan:[]}));
+const format = date => (date.getUTCMonth()+1) + '月' + date.getUTCDate() + '日';
+const weekdayIndex = date => (date.getUTCDay()+6)%7;
+const mondayOf = date => shift(date,-weekdayIndex(date));
+const currentMonday = mondayOf(today());
+const newDay = () => ({plan:[],actual:[],locks:[],skipped:false,used:{}});
+function cleanDay(value = {}) {
+  const v = value ?? {};
+  return {
+    plan:Array.isArray(v.plan) && v.plan.length === 3 && v.plan.every(id => recipesById.has(id)) ? [...v.plan] : [],
+    actual:Array.isArray(v.actual) ? v.actual.filter(n => typeof n === 'string').slice(0,12).map(n => n.slice(0,80)) : [],
+    locks:Array.isArray(v.locks) ? v.locks.filter(i => [0,1,2].includes(i)) : [],
+    skipped:v.skipped === true,
+    used:cleanChecks(v.used),
+  };
 }
-function describeDay(index) {
-  return weekdays[index] + ' · ' + shortDate(datePlus(monday,index));
+function cleanChecks(values) {
+  return Object.fromEntries(Object.entries(values ?? {}).filter(([k,v]) => k.includes('|') && Number.isFinite(v) && v > 0).slice(0,400));
 }
-function setStatus(message) {
-  $('status').textContent = message + (storageAvailable ? '' : ' 当前浏览器暂时无法保存记录。');
+function cleanWeeks(input) {
+  return Object.fromEntries(Object.entries(input ?? {}).filter(([key]) => /^\d{4}-\d{2}-\d{2}$/.test(key)).map(([key,value]) => {
+    const days = Array.isArray(value) ? value : value?.days;
+    return [key,{days:Array.from({length:5},(_,i) => cleanDay(days?.[i])),checks:cleanChecks(value?.checks)}];
+  }));
 }
-function element(tag, text, className) {
+let saved = {weeks:{}, mode:'混搭'};
+let storageOK = true;
+try {
+  const raw = localStorage.getItem(storeKey);
+  if (raw) {
+    const v = JSON.parse(raw);
+    saved = {weeks:cleanWeeks(v.weeks),mode:v.mode === '快手' ? '快手' : '混搭'};
+  } else {
+    saved.weeks = cleanWeeks(JSON.parse(localStorage.getItem(oldKey)) ?? {});
+  }
+} catch { storageOK = false; }
+let activeMonday = currentMonday;
+let selectedDay = Math.min(weekdayIndex(today()),4);
+let page = 'today';
+let shopBatch = 0;
+let undo = null;
+const $ = id => document.getElementById(id);
+function week(date = activeMonday) {
+  return saved.weeks[iso(date)] ??= {days:Array.from({length:5},newDay),checks:{}};
+}
+function save(message) {
+  try {
+    localStorage.setItem(storeKey,JSON.stringify(saved));
+    storageOK = true;
+  } catch { storageOK = false; }
+  render();
+  notice(message);
+}
+function notice(message = '') {
+  $('notice').textContent = [message,!storageOK && '当前浏览器无法保存修改。'].filter(Boolean).join(' ');
+}
+function element(tag,text,className) {
   const node = document.createElement(tag);
-  if (text) node.textContent = text;
+  if (text != null) node.textContent = text;
   if (className) node.className = className;
   return node;
 }
-function formatAmount(item) {
-  return item.name + ' ' + item.amount + ' ' + item.unit;
+function button(label,action,className) {
+  const node = element('button',label,className);
+  node.type = 'button';
+  node.onclick = action;
+  return node;
 }
-function dishCard(recipe) {
-  const card = element('div','','dish');
-  const amounts = recipe.ingredients.map(formatAmount);
-  if (recipe.type === '汤') amounts.push('水约 750 毫升');
-  card.append(element('small',recipe.main ? '主荤' : recipe.type),element('strong',recipe.name),element('p',amounts.join('、')));
-  return card;
+function openSheet(title,...nodes) {
+  $('sheet-title').textContent = title;
+  $('sheet-body').replaceChildren(...nodes);
+  if (!$('sheet').open) $('sheet').showModal();
+  $('sheet').scrollTop = 0;
 }
-function renderDays() {
-  const dayCards = week().map(({actual,plan}, index) => {
-    const card = element('article','','day');
-    const head = element('div','','day-heading');
-    const title = element('h3',describeDay(index));
-    title.append(element('span',actual.length ? '实际吃了' : plan.length ? '三人份' : '待安排'));
-    head.append(title);
-    card.append(head);
-    if (actual.length) {
-      card.append(element('p',actual.join('、'),'actual-list'));
-    } else if (plan.length) {
-      const meal = element('div','','meal');
-      meal.append(...plan.map(id => dishCard(recipeById.get(id))));
-      card.append(meal);
-    } else {
-      card.append(element('p','可以单独随机这一天，也可以一次生成整周。'));
-    }
-    const actions = element('div','','day-actions');
-    if (!actual.length) {
-      const drawButton = element('button',plan.length ? '换一天' : '生成这一天',plan.length ? '' : 'primary');
-      drawButton.onclick = () => { closeRecord(); draw([index]); };
-      actions.append(drawButton);
-    }
-    const recordButton = element('button',actual.length ? '编辑实吃' : '记实吃');
-    recordButton.onclick = () => openRecord(index);
-    actions.append(recordButton);
-    card.append(actions);
-    return card;
+function closeSheet(){ $('sheet').close(); }
+const status = day => day.skipped ? '外食／不用做' : day.actual.length ? '已吃' : day.locks.length ? '已锁 '+day.locks.length+' 道' : day.plan.length ? '已安排' : '待安排';
+const planNames = day => day.plan.map(id => recipesById.get(id).name);
+const isDone = day => day.skipped || day.actual.length > 0;
+function actualKeys(w) { return new Set(w.days.flatMap(day => day.actual.map(dishKey))); }
+function conflicts(w,index) {
+  const keys = actualKeys(w);
+  return w.days[index].plan.map((id,i) => keys.has(id) ? i : -1).filter(i => i >= 0);
+}
+function blockedRecipes(w,index,slot) {
+  const keys = actualKeys(w);
+  w.days.forEach((d,k) => {
+    if (!isDone(d)) d.plan.forEach((id,i) => { if (k !== index || i !== slot) keys.add(id); });
   });
-  $('days').replaceChildren(dayCards[selection]);
-  $('day-nav').replaceChildren(...weekdays.map((day,index) => {
-    const button = element('button',day);
-    const info = week()[index];
-    button.append(element('small',info.actual.length ? '已吃' : shortDate(datePlus(monday,index))));
-    button.setAttribute('aria-pressed',String(index === selection));
-    button.onclick = () => {
-      selection = index;
-      closeRecord();
-      renderDays();
-    };
-    return button;
-  }));
-  $('copy-menu').disabled = !week().some(day => day.actual.length || day.plan.length);
+  return keys;
 }
-function openRecord(index) {
-  recordDay = index;
-  const {actual,plan} = week()[index];
-  $('record-title').textContent = weekdays[index] + '实吃记录';
-  $('actual').value = actual.join('、');
-  $('save-plan').hidden = !plan.length;
-  $('remove-record').hidden = !actual.length;
-  $('record-panel').hidden = false;
-  $('record-panel').scrollIntoView({block:'nearest'});
+function quality(dish) {
+  if (saved.mode !== '快手') return 0;
+  if (dish.minutes == null) return -0.15;
+  if (dish.minutes <= 25) return 1.6;
+  if (dish.minutes > 35) return -2;
+  return 0;
 }
-function closeRecord() {
-  recordDay = null;
-  $('record-panel').hidden = true;
+const staples = new Set(['小葱','姜','蒜','生抽','老抽','食用油','盐','白糖','淀粉','料酒','米醋','蚝油']);
+function shoppingKey(item,batch) { return batch + '|' + item.name + '|' + item.unit; }
+function chooseCandidates(w,index,slot,settings = {}) {
+  const day = w.days[index];
+  const blocked = blockedRecipes(w,index,slot);
+  const otherProtein = slot < 2 && recipesById.get(day.plan[1-slot])?.protein;
+  const sameIngredients = new Set((recipesById.get(day.plan[slot])?.ingredients ?? []).filter(i => !staples.has(i.name)).map(i => i.name));
+  const previous = saved.weeks[iso(shift(activeMonday,-7))];
+  const recent = new Set(previous?.days.flatMap(day => day.actual.map(dishKey)) ?? []);
+  const pool = dishes.filter(dish =>
+    (slot < 2 ? dish.slot === '主荤' : dish.slot !== '主荤') &&
+    dish.protein !== otherProtein && !blocked.has(dish.id) && dish.id !== day.plan[slot] &&
+    (!settings.cuisine || dish.cuisine === settings.cuisine) &&
+    (!settings.heat || dish.heat === settings.heat)
+  );
+  return pool.map(dish => {
+    const boughtFit = dish.ingredients.filter(i => !staples.has(i.name) && w.checks[shoppingKey(i,index < 3 ? 0 : 1)]).length;
+    const similar = settings.preferSimilar ? dish.ingredients.filter(i => sameIngredients.has(i.name)).length : 0;
+    const reused = dish.ingredients.filter(i => settings.preferred?.has(i.name)).length;
+    return {dish,score:quality(dish)+Math.random()+.65*similar+.25*boughtFit+.12*reused-(recent.has(dish.id) ? .45 : 0)};
+  }).sort((a,b) => b.score-a.score).map(x => x.dish);
 }
-let shoppingText = '';
-function renderShopping() {
-  const totals = new Map();
-  function include(item,index) {
-    const current = totals.get(item.name);
-    if (current) {
-      current.amount += item.amount;
-      current.days.add(index);
-    } else {
-      totals.set(item.name,{...item,days:new Set([index])});
-    }
+function generate(indices,{replace = false} = {}) {
+  const w = week();
+  const original = w.days;
+  const draft = {days:original.map(cleanDay),checks:w.checks};
+  const targets = indices.filter(i => !isDone(draft.days[i]) && (replace || !draft.days[i].plan.length));
+  if (!targets.length) { notice('暂时没有需要安排的餐次。'); return; }
+  const originals = new Map();
+  for (const i of targets) {
+    const d = draft.days[i];
+    originals.set(i,[...d.plan]);
+    d.plan = [0,1,2].map(slot => d.locks.includes(slot) ? d.plan[slot] : undefined);
   }
-  week().forEach(({plan}, index) => {
-    if (!plan.length) return;
-    include({name:'大米',amount:200,...pantry['大米']},index);
-    plan.flatMap(id => recipeById.get(id).ingredients).forEach(item => include(item,index));
-  });
-  const list = $('shopping-list');
-  const notes = $('storage-notes');
-  list.replaceChildren();
-  notes.replaceChildren();
-  $('copy-list').disabled = !totals.size;
-  shoppingText = '';
-  if (!totals.size) {
-    list.append(element('p','生成菜单后显示。'));
-    notes.append(element('p','生成菜单后，按食材给出分装和食用顺序。'));
-    return;
-  }
-  const groups = element('dl');
-  const lines = [iso(monday) + ' 当周午餐采购清单（3 人份）'];
-  categories.forEach(category => {
-    const items = [...totals.values()].filter(item => item.category === category).map(formatAmount).join('、');
-    groups.append(element('dt',category),element('dd',items || '无需采购'));
-    if (items) lines.push(category + '｜' + items);
-  });
-  list.append(groups);
-  shoppingText = lines.join('\n');
-  const fresh = ['去骨鲈鱼片','油麦菜','小白菜','生菜','上海青','豆芽','鲜香菇','蘑菇','北豆腐','嫩豆腐'];
-  const freshItems = fresh.flatMap(name => {
-    const item = totals.get(name);
-    return item ? [name + '（' + [...item.days].map(index => weekdays[index]).join('、') + '）'] : [];
-  });
-  if (freshItems.length) notes.append(element('p','鲜鱼、叶菜和豆腐尽量按用餐日近买。' + freshItems.join('、') + '。'));
-  const hasRaw = [...totals.values()].some(item => item.category === '肉类' || item.name.startsWith('冷冻'));
-  if (hasRaw) notes.append(element('p','冷鲜肉按餐分装，后半周用的先冷冻。冻鱼柳和虾仁用前一晚移到冷藏解冻。'));
-  const keep = ['土豆','洋葱','胡萝卜','包菜'].filter(name => totals.has(name));
-  if (keep.length) notes.append(element('p','耐放食材可一起买。' + keep.join('、') + '按包装要求存放，切开后冷藏。'));
-}
-function render(resetRecord = false) {
-  $('week-label').textContent = monday.getUTCFullYear() + ' · ' + shortDate(monday) + '–' + shortDate(datePlus(monday,4));
-  $('generate-week').disabled = week().every(day => day.actual.length);
-  if (resetRecord) closeRecord();
-  renderDays();
-  renderShopping();
-}
-function parseActual(text) {
-  const unique = new Map();
-  text.split(/[、，,；;\n]+/).map(name => name.trim()).filter(Boolean).forEach(name => {
-    const key = dishKey(name);
-    if (key && !unique.has(key)) unique.set(key,name);
-  });
-  return [...unique.values()];
-}
-function assignMenus(targets) {
-  const days = week();
-  const blocked = new Set(days.flatMap(day => day.actual.map(dishKey)));
-  const used = new Map();
-  function reserve(id) {
-    blocked.add(id);
-    for (const item of recipeById.get(id).ingredients) {
-      if (item.category === '调料' || ['姜','蒜','小葱'].includes(item.name)) continue;
-      used.set(item.name, (used.get(item.name) ?? 0) + 1);
+  const preferred = new Set(draft.days.flatMap(day => day.plan.flatMap(id => (recipesById.get(id)?.ingredients ?? []).filter(i => !staples.has(i.name)).map(i => i.name))));
+  for (const i of targets) {
+    const d = draft.days[i];
+    for (const slot of [0,1,2]) {
+      if (d.plan[slot]) continue;
+      const previous = originals.get(i)[slot];
+      const list = chooseCandidates(draft,i,slot,{preferred});
+      const pick = list.find(r => r.id !== previous) ?? list[0];
+      if (!pick) { notice('可选菜不足，可以先解锁一道再试。'); return; }
+      d.plan[slot] = pick.id;
+      for (const item of pick.ingredients) if (!staples.has(item.name)) preferred.add(item.name);
     }
   }
-  days.forEach(({plan}, index) => {
-    if (!targets.includes(index)) plan.forEach(reserve);
-  });
-  function choose(candidates, previous, protein) {
-    const ranked = candidates
-      .filter(item => !blocked.has(item.id) && item.type !== protein)
-      .map(item => {
-        const reuse = item.ingredients.filter(ingredient => used.get(ingredient.name) === 1).length;
-        return {item,score:Math.random() + Math.min(reuse,2) * .12 - (previous.includes(item.id) ? 1.3 : 0)};
-      })
-      .sort((a,b) => b.score - a.score);
-    const item = ranked[0]?.item;
-    if (item) reserve(item.id);
-    return item;
-  }
-  const mains = recipes.filter(recipe => recipe.main);
-  const sides = recipes.filter(recipe => !recipe.main);
-  const results = new Map();
-  for (const index of targets) {
-    const previous = days[index].plan;
-    const first = choose(mains,previous);
-    const second = first && choose(mains,previous,first.type);
-    const third = second && choose(sides,previous);
-    if (!third) return false;
-    results.set(index,[first.id,second.id,third.id]);
-  }
-  results.forEach((plan,index) => { days[index].plan = plan; });
-  return true;
+  w.days = draft.days;
+  undo = null;
+  save('已安排 '+targets.length+' 天。');
 }
-function draw(targets) {
-  const eligible = targets.filter(index => !week()[index].actual.length);
-  if (!eligible.length) return;
-  if (!assignMenus(eligible)) {
-    setStatus('可选菜式不足，当前菜单已保留。');
-    return;
-  }
-  persist();
+function go(next) {
+  page = next;
   render();
-  setStatus('已生成 ' + eligible.length + ' 天菜单。');
+  notice();
+  window.scrollTo(0,0);
 }
-function switchWeek(date) {
-  monday = date;
-  selection = 0;
-  render(true);
-  setStatus('');
+function selectDay(index) {
+  selectedDay = index;
+  go('today');
 }
-$('previous').onclick = () => switchWeek(datePlus(monday,-7));
-$('next').onclick = () => switchWeek(datePlus(monday,7));
-$('today').onclick = () => switchWeek(currentMonday());
-$('generate-week').onclick = () => {
-  closeRecord();
-  draw([0,1,2,3,4]);
-};
-$('cancel-record').onclick = closeRecord;
-$('save-plan').onclick = () => {
-  if (recordDay === null) return;
-  const plan = week()[recordDay].plan;
-  saveActual(plan.map(id => recipeById.get(id).name));
-};
-$('record-form').onsubmit = event => {
-  event.preventDefault();
-  saveActual(parseActual($('actual').value));
-};
-function saveActual(actual) {
-  if (recordDay === null) return;
-  if (!actual.length) {
-    setStatus('请先填写至少一道菜。');
-    $('actual').focus();
-    return;
+function selectWeek(date) {
+  activeMonday = date;
+  selectedDay = iso(date) === iso(currentMonday) ? Math.min(weekdayIndex(today()),4) : 0;
+  render();
+  notice();
+}
+function setQuick(label,action) {
+  const quick = $('quick');
+  quick.hidden = !label;
+  quick.replaceChildren(...(label ? [button(label,action,'primary')] : []));
+}
+function details(dish) {
+  const items = element('p',dish.ingredients.map(i => i.name+' '+i.amount+i.unit).join('、'));
+  const tags = element('p',[dish.slot,dish.cuisine,dish.heat,dish.minutes && '约 '+dish.minutes+' 分钟'].filter(Boolean).join(' · '),'muted');
+  const extra = [];
+  if (dish.method) extra.push(element('p',dish.method));
+  if (dish.chili === '另放') extra.push(element('p','辣椒可分开上桌。','muted'));
+  openSheet(dish.name,tags,element('h3','三人份食材'),items,...extra);
+}
+function swap(index,slot) {
+  const w = week();
+  const day = w.days[index];
+  if (day.locks.includes(slot) || isDone(day)) return;
+  const old = recipesById.get(day.plan[slot]);
+  const search = element('input');
+  search.type = 'search'; search.placeholder = '搜菜名或食材'; search.setAttribute('aria-label','搜菜名或食材');
+  const cuisine = element('select'); cuisine.setAttribute('aria-label','口味');
+  const heat = element('select'); heat.setAttribute('aria-label','辣度');
+  for (const [select,labels] of [[cuisine,['所有口味','川味','湘味','黔味','滇味','粤味','家常']],[heat,['所有辣度','不辣','微辣','中辣']]]) {
+    labels.forEach((name,i) => { const opt=element('option',name); opt.value=i ? name : ''; select.append(opt); });
   }
-  const index = recordDay;
-  week()[index] = {actual,plan:[]};
-  const keys = new Set(actual.map(dishKey));
-  const conflicts = week().flatMap(({plan},day) => plan.some(id => keys.has(id)) ? [day] : []);
-  const replaced = conflicts.length && assignMenus(conflicts);
-  if (!replaced) conflicts.forEach(day => { week()[day].plan = []; });
-  persist();
-  render(true);
-  const detail = conflicts.length ? '，' + conflicts.map(day => weekdays[day]).join('、') + (replaced ? '的撞菜菜单已更新' : '的撞菜菜单已清除') : '';
-  setStatus('已保存' + weekdays[index] + '实吃记录' + detail + '。');
-}
-$('remove-record').onclick = () => {
-  const index = recordDay;
-  if (index === null) return;
-  week()[index].actual = [];
-  persist();
-  render(true);
-  setStatus('已清除' + weekdays[index] + '实吃记录，可以重新生成当天菜单。');
-};
-async function copyText(text, label) {
-  try {
-    await navigator.clipboard.writeText(text);
-    setStatus('已复制' + label + '。');
-  } catch {
-    const box = $('copy-fallback');
-    box.hidden = false;
-    document.activeElement.after(box);
-    box.value = text;
-    box.focus();
-    box.select();
-    box.setSelectionRange(0,text.length);
-    setStatus('内容已选中，请长按复制。');
+  const filters = element('div',null,'filters'); filters.append(cuisine,heat);
+  const results = element('div');
+  function list() {
+    const query = normalize(search.value);
+    const options = chooseCandidates(w,index,slot,{cuisine:cuisine.value,heat:heat.value,preferSimilar:true})
+      .filter(r => !query || [r.name,...(r.aliases ?? []),...r.ingredients.map(i => i.name)].some(n => normalize(n).includes(query)));
+    results.replaceChildren(...(options.length ? options.slice(0,12).map(dish => {
+      const choice = button(dish.name,() => {
+        const before = aggregate(w,index < 3 ? 0 : 1);
+        const after = aggregate(w,index < 3 ? 0 : 1,{index,slot,recipeId:dish.id});
+        const added = [...after].flatMap(([key,item]) => {
+          const diff = outstanding(item,w.checks[key])-outstanding(before.get(key),w.checks[key]);
+          return diff > 0 ? [item.name+' '+diff+item.unit] : [];
+        });
+        const released = [...before].flatMap(([key,item]) => {
+          const purchased = w.checks[key] ?? 0;
+          const beforeExtra = Math.max(0,purchased-item.amount);
+          const afterExtra = Math.max(0,purchased-(after.get(key)?.amount ?? 0));
+          return afterExtra > beforeExtra ? [item.name+' '+(afterExtra-beforeExtra)+item.unit] : [];
+        });
+        openSheet('换成'+dish.name+'？',
+          element('p','原菜：'+old.name,'muted'),
+          element('p',added.length ? '需补买：'+added.join('、') : '这次换菜无需补买。'),
+          ...(released.length ? [element('p','已买可留用：'+released.join('、'))] : []),
+          button('确认换菜',() => {
+            if (isDone(day) || day.locks.includes(slot) || blockedRecipes(w,index,slot).has(dish.id)) return;
+            day.plan[slot]=dish.id;
+            closeSheet();
+            save('已换成'+dish.name+'。');
+          },'primary'),
+          button('返回选菜',() => swap(index,slot),'quiet'));
+      },'candidate');
+      choice.append(element('small',[dish.cuisine,dish.heat,dish.minutes && '约 '+dish.minutes+' 分钟'].filter(Boolean).join(' · ')));
+      return choice;
+    }) : [element('p','这个条件下没有可换的菜。','muted')]));
   }
+  search.oninput=list; cuisine.onchange=list; heat.onchange=list;
+  list(); openSheet('换这道菜',search,filters,results);
 }
-$('copy-list').onclick = () => copyText(shoppingText,'采购清单');
-$('copy-menu').onclick = () => {
-  const lines = week().flatMap(({actual,plan}, index) => {
-    const dishes = actual.length ? actual : plan.map(id => recipeById.get(id).name);
-    return dishes.length ? [describeDay(index) + '　' + dishes.join('、')] : [];
+function recordActual(index,names,skipped=false) {
+  const w = week(), day = w.days[index];
+  const prior = cleanDay(day);
+  const batch = index < 3 ? 0 : 1;
+  const previousChecks = {...w.checks};
+  for (const [key,amount] of Object.entries(day.used)) w.checks[key] = (w.checks[key] ?? 0) + amount;
+  day.used = {};
+  if (names.length) {
+    const ingredients = [{name:'大米',amount:200,unit:'克'},...names.flatMap(name=>recipesById.get(dishKey(name))?.ingredients ?? [])];
+    for (const item of ingredients) {
+      const key = shoppingKey(item,batch);
+      const used = Math.min(item.amount,w.checks[key] ?? 0);
+      if (!used) continue;
+      w.checks[key] -= used;
+      day.used[key] = (day.used[key] ?? 0) + used;
+    }
+  }
+  const affected = new Set([...Object.keys(prior.used),...Object.keys(day.used)]);
+  day.actual = names;
+  day.skipped = skipped;
+  undo = {week:iso(activeMonday),index,apply:() => {
+    w.days[index]=prior;
+    for (const key of affected) {
+      if (previousChecks[key] !== undefined) w.checks[key]=previousChecks[key]; else delete w.checks[key];
+    }
+    undo=null; save('已撤销这次记录。');
+  }};
+  closeSheet();
+  const conflictDays=w.days.flatMap((d,i) => i>index && !isDone(d) && conflicts(w,i).length ? [weekdays[i]] : []);
+  save((skipped ? '已标记外食／不用做。' : '已记实吃。')+(conflictDays.length ? conflictDays.join('、')+'有重复菜，可按需换一道。' : ''));
+}
+function editActual(index) {
+  const d=week().days[index];
+  const field=element('textarea');
+  field.setAttribute('aria-label','实际吃了什么');
+  field.placeholder='用顿号或换行隔开菜名';
+  field.value=(d.actual.length ? d.actual : planNames(d)).join('、');
+  const message=element('p',null,'muted'); message.setAttribute('role','status');
+  openSheet('记录'+weekdays[index]+'实吃',field,message,button('保存实吃',() => {
+    const names = new Map();
+    field.value.split(/[、，,；;\n]+/).map(t=>t.trim().slice(0,80)).filter(Boolean).forEach(n=>names.set(dishKey(n),n));
+    if (!names.size) { message.textContent='请填写至少一道菜，或标记外食。'; return; }
+    recordActual(index,[...names.values()].slice(0,12));
+  },'primary'),button('外食／不用做',()=>recordActual(index,[],true),'quiet'));
+}
+function renderToday(){
+  const w=week(), d=w.days[selectedDay], root=element('div');
+  const days=element('div',null,'segment days');
+  w.days.forEach((_,i)=>{
+    const control=button(weekdays[i],()=>selectDay(i),i===selectedDay?'pressed':'quiet');
+    control.setAttribute('aria-pressed',String(i===selectedDay)); days.append(control);
   });
-  copyText('一周家常午饭（3 人份）\n' + lines.join('\n'),'本周菜单');
+  const heading=element('div',null,'heading');
+  heading.append(element('h2',weekdays[selectedDay]+' · '+format(shift(activeMonday,selectedDay))),element('span','3 人份 · '+status(d),'muted'));
+  root.append(days,heading);
+  if (!isDone(d) && d.plan.length) {
+    const list=element('div',null,'dish-list');
+    const clashes=conflicts(w,selectedDay);
+    d.plan.forEach((id,i)=>{
+      const dish=recipesById.get(id), row=element('div',null,'dish');
+      const name=button(dish.name,()=>details(dish),'name');
+      name.append(element('small',dish.slot+' · '+dish.cuisine+(clashes.includes(i)?' · 本周已吃':'')));
+      const change=button(d.locks.includes(i)?'已锁':'换这道',()=>swap(selectedDay,i),'accent');
+      change.disabled=d.locks.includes(i);
+      row.append(name,change); list.append(row);
+    });
+    const actions=element('div',null,'actions');
+    actions.append(button('改记实吃',()=>editActual(selectedDay),'quiet'),button('锁定菜式',()=>lockDish(selectedDay),'quiet'));
+    root.append(list,actions);
+    setQuick('按菜单吃了',()=>recordActual(selectedDay,planNames(d)));
+  } else {
+    const body=element('div',null,'card card-body');
+    body.append(element('p',d.skipped ? '当天外食或不用做。' : d.actual.length ? d.actual.join('、') : '这天还没有安排午饭。'));
+    const actions=element('div',null,'actions');
+    actions.append(button(d.actual.length?'编辑实吃':'记实吃',()=>editActual(selectedDay),'quiet'));
+    if (undo?.week===iso(activeMonday) && undo.index===selectedDay && isDone(d)) actions.append(button('撤销上次记录',undo.apply,'quiet'));
+    if (isDone(d)) actions.append(button('恢复待安排',()=>recordActual(selectedDay,[]),'quiet'));
+    root.append(body,actions);
+    if (!isDone(d)) setQuick('排这天',()=>generate([selectedDay]));
+  }
+  return root;
+}
+function lockDish(index){
+  const d=week().days[index];
+  function renderLocks(){
+    const options=d.plan.map((id,slot)=>button((d.locks.includes(slot)?'已锁 · ':'锁定 · ')+recipesById.get(id).name,()=>{
+      d.locks=d.locks.includes(slot)?d.locks.filter(i=>i!==slot):[...d.locks,slot];
+      save('已更新锁定状态。'); renderLocks();
+    },'candidate'));
+    openSheet('锁定菜式',...options);
+  }
+  renderLocks();
+}
+function renderWeek(){
+  const w=week(), root=element('div'), heading=element('div',null,'heading');
+  const dates=element('div');
+  dates.append(element('h2','本周菜单'),element('p',format(activeMonday)+'–'+format(shift(activeMonday,4)),'muted'));
+  heading.append(dates,button('排下周',()=>{selectWeek(shift(currentMonday,7));generate([0,1,2,3,4]);},'accent'));
+  root.append(heading);
+  const nav=element('div',null,'segment');
+  nav.append(button('上一周',()=>selectWeek(shift(activeMonday,-7))),button('回本周',()=>selectWeek(currentMonday)),button('下一周',()=>selectWeek(shift(activeMonday,7))));
+  root.append(nav);
+  w.days.forEach((day,index)=>{
+    const card=element('div',null,'card');
+    const open=button(null,()=>selectDay(index),'day-open');
+    const left=element('span'); left.append(element('strong',weekdays[index]),element('small',status(day),'tag'));
+    const right=element('span');
+    const names=day.actual.length?day.actual:planNames(day);
+    if (!names.length) right.append(element('span',day.skipped?'当天不用备菜':'点开安排'));
+    names.forEach(name=>{right.append(element('span',name),document.createElement('br'));});
+    if (!isDone(day) && conflicts(w,index).length) right.append(element('small','有菜本周已吃','tag'));
+    open.append(left,right);card.append(open);root.append(card);
+  });
+  const more=element('div',null,'actions');
+  more.append(button('重排未锁菜',()=>openSheet('重排这一周？',element('p','已锁菜式和实吃记录会保留。'),button('确认重排',()=>{closeSheet();generate([0,1,2,3,4],{replace:true});},'primary')),'quiet'),button('复制周菜单',()=>copyText(menuText(w),'周菜单'),'quiet'));
+  root.append(more);
+  if (w.days.some(day=>!isDone(day)&&!day.plan.length)) setQuick('补齐本周菜单',()=>generate([0,1,2,3,4]));
+  return root;
+}
+function aggregate(w,batch,preview){
+  const totals=new Map();
+  w.days.forEach((d,i)=>{
+    if (isDone(d) || (i<3?0:1)!==batch || !d.plan.length) return;
+    const ids=d.plan.map((id,slot)=>preview?.index===i&&preview.slot===slot?preview.recipeId:id);
+    const set=[{name:'大米',amount:200,unit:'克'},...ids.flatMap(id=>recipesById.get(id).ingredients)];
+    for (const item of set.filter(i => i.name !== '水')) {
+      const key=shoppingKey(item,batch);
+      const existing=totals.get(key)??{...item,amount:0,days:new Set()};
+      existing.amount+=item.amount;
+      existing.days.add(i);
+      totals.set(key,existing);
+    }
+  });
+  return totals;
+}
+function outstanding(item,checked=0){return Math.max(0,(item?.amount??0)-checked);}
+function renderShop(){
+  const root=element('div'), w=week(), totals=aggregate(w,shopBatch);
+  const header=element('div',null,'heading');
+  header.append(element('h2','采购清单'),element('span',format(activeMonday)+'起 · 3 人份','muted'));
+  const segment=element('div',null,'segment');
+  ['周一至周三','周四至周五'].forEach((label,i)=>{
+    const tab=button(label,()=>{shopBatch=i;render();},i===shopBatch?'pressed':'quiet');
+    tab.setAttribute('aria-pressed',String(i===shopBatch));segment.append(tab);
+  });
+  root.append(header,segment);
+  const buy=[], checked=[];
+  for(const [key,item] of totals){
+    if(outstanding(item,w.checks[key])>0)buy.push([key,item]);
+    else checked.push([key,item]);
+  }
+  const shoppingGroup=(title,list)=>{
+    const card=element('div',null,'card');card.append(element('h3',title,'shop-title'));
+    for(const [key,item] of list){
+      const row=element('label',null,'shop-row'), box=element('input');box.type='checkbox';
+      box.checked=!outstanding(item,w.checks[key]);box.setAttribute('aria-label',item.name+' 已买或已有');
+      const label=element('span',item.name);
+      const amount=outstanding(item,w.checks[key]);
+      label.append(element('small','使用：'+[...item.days].map(i=>weekdays[i]).join('、')+(amount&&w.checks[key]?' · 已有 '+w.checks[key]+item.unit:'')));
+      box.onchange=()=>{undo=null;if(box.checked)w.checks[key]=item.amount;else delete w.checks[key];save('已更新采购清单。');};
+      row.append(box,label,element('strong',(amount||item.amount)+item.unit));card.append(row);
+    }
+    return card;
+  };
+  if (buy.length) root.append(shoppingGroup('待买',buy));
+  else root.append(element('p',totals.size?'这批食材都已勾选。':'这批还没有待采购的餐次。','card card-body muted'));
+  if(checked.length)root.append(shoppingGroup('已买／家里已有',checked));
+  const extra=Object.entries(w.checks).filter(([k,v])=>k.startsWith(shopBatch+'|')&&v>(totals.get(k)?.amount??0));
+  if(extra.length){
+    const section=element('div',null,'card card-body');section.append(element('h3','已买可留用'));
+    extra.forEach(([k,v])=>{const [,name,unit]=k.split('|');section.append(element('p',name+' '+(v-(totals.get(k)?.amount??0))+unit,'muted'));});root.append(section);
+  }
+  if(buy.length)setQuick('复制采购清单',()=>copyText(['我家午饭 · '+format(activeMonday)+'起',...buy.map(([key,item])=>item.name+' '+outstanding(item,w.checks[key])+item.unit)].join('\n'),'采购清单'));
+  return root;
+}
+function menuText(w){
+  return ['我家午饭 · '+format(activeMonday)+'起 · 3 人份',...w.days.map((d,i)=>weekdays[i]+'：'+(d.skipped?'外食／不用做':(d.actual.length?d.actual:planNames(d)).join('、')||'待安排'))].join('\n');
+}
+async function copyText(value,label){
+  try { await navigator.clipboard.writeText(value); notice('已复制'+label+'。'); }
+  catch {
+    const field=element('textarea');field.value=value;field.readOnly=true;field.setAttribute('aria-label',label);
+    openSheet('长按复制'+label,field);field.focus();field.select();
+  }
+}
+function shareWeek(){
+  const url=new URL(location.href);url.hash='menu='+encodeURIComponent(JSON.stringify({m:iso(activeMonday),w:week()}));
+  copyText(url.href,'本周分享链接');
+}
+function importShared(){
+  if(!location.hash.startsWith('#menu='))return;
+  try{
+    const share=JSON.parse(decodeURIComponent(location.hash.slice(6)));
+    const imported=cleanWeeks({[share.m]:share.w})[share.m];
+    if(!imported||!/^\d{4}-\d{2}-\d{2}$/.test(share.m)||Number.isNaN(Date.parse(share.m)))throw Error('invalid week');
+    const date=new Date(share.m+'T00:00:00Z');
+    openSheet('收到本周菜单',element('p',format(date)+'起 · 导入会替换这台手机同一周的记录。'),
+      button('导入这周',()=>{
+        saved.weeks[share.m]=imported; activeMonday=date; selectedDay=0; page='week';
+        history.replaceState(null,'',location.pathname+location.search); closeSheet(); save('已导入这周菜单。');
+      },'primary'));
+  }catch{notice('分享链接无法读取。');}
+}
+$('options').onclick=()=>{
+  const mode=button(saved.mode==='快手'?'改为混搭排菜':'改为快手排菜',()=>{saved.mode=saved.mode==='快手'?'混搭':'快手';closeSheet();save('已切换到'+saved.mode+'排菜。');},'candidate');
+  openSheet('更多',element('p','当前排菜：'+saved.mode+' · '+dishes.length+' 道菜','muted'),mode,
+    button('复制本周分享链接',shareWeek,'candidate'),
+    element('p','分享链接带上当前这一周。其他手机导入后可单独修改。','muted'));
 };
-render(true);
+function render(){
+  document.querySelectorAll('nav button').forEach(btn=>{
+    if(btn.dataset.page===page)btn.setAttribute('aria-current','page');else btn.removeAttribute('aria-current');
+  });
+  setQuick();
+  $('content').replaceChildren(({today:renderToday,week:renderWeek,shop:renderShop}[page])());
+}
+document.querySelectorAll('nav button').forEach(btn=>btn.onclick=()=>go(btn.dataset.page));
+render();
+notice();
+importShared();
+
 </script>
 </body>
 </html>
