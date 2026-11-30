@@ -287,6 +287,11 @@ function quality(dish) {
   return 0;
 }
 const staples = new Set(['小葱','姜','蒜','生抽','老抽','食用油','盐','白糖','淀粉','料酒','米醋','蚝油']);
+const specialSeasonings = new Set([
+  '泡椒','干辣椒','郫县豆瓣酱','花椒粉','辣椒油','剁椒','酸豆角','红酸汤底料',
+  '糟辣椒','糍粑辣椒酱','木姜子油','辣椒面','云南酸腌菜','豆豉',
+]);
+const groceryExcluded = new Set(['水','大米']);
 function shoppingKey(item,batch) { return batch + '|' + item.name + '|' + item.unit; }
 function chooseCandidates(w,index,slot,settings = {}) {
   const day = w.days[index];
@@ -438,7 +443,7 @@ function recordActual(index,names,skipped=false) {
   for (const [key,amount] of Object.entries(day.used)) w.checks[key] = (w.checks[key] ?? 0) + amount;
   day.used = {};
   if (names.length) {
-    const ingredients = [{name:'大米',amount:200,unit:'克'},...names.flatMap(name=>recipesById.get(dishKey(name))?.ingredients ?? [])];
+    const ingredients = names.flatMap(name=>recipesById.get(dishKey(name))?.ingredients ?? []);
     for (const item of ingredients) {
       const key = shoppingKey(item,batch);
       const used = Math.min(item.amount,w.checks[key] ?? 0);
@@ -560,8 +565,8 @@ function aggregate(w,batch,preview){
   w.days.forEach((d,i)=>{
     if (isDone(d) || (i<3?0:1)!==batch || !d.plan.length) return;
     const ids=d.plan.map((id,slot)=>preview?.index===i&&preview.slot===slot?preview.recipeId:id);
-    const set=[{name:'大米',amount:200,unit:'克'},...ids.flatMap(id=>recipesById.get(id).ingredients)];
-    for (const item of set.filter(i => i.name !== '水')) {
+    const ingredients=ids.flatMap(id=>recipesById.get(id).ingredients);
+    for (const item of ingredients.filter(i => !groceryExcluded.has(i.name))) {
       const key=shoppingKey(item,batch);
       const existing=totals.get(key)??{...item,amount:0,days:new Set()};
       existing.amount+=item.amount;
@@ -572,6 +577,19 @@ function aggregate(w,batch,preview){
   return totals;
 }
 function outstanding(item,checked=0){return Math.max(0,(item?.amount??0)-checked);}
+function groceryGroups(totals){
+  const groups = [
+    {title:'待买食材',items:[]},
+    {title:'特色调料与配料',items:[]},
+    {title:'常用调料与葱姜蒜',items:[]},
+  ];
+  for(const entry of totals){
+    const {name}=entry[1];
+    const group=staples.has(name) ? groups[2] : specialSeasonings.has(name) ? groups[1] : groups[0];
+    group.items.push(entry);
+  }
+  return groups;
+}
 function renderShop(){
   const root=element('div'), w=week(), totals=aggregate(w,shopBatch);
   const header=element('div',null,'heading');
@@ -582,11 +600,9 @@ function renderShop(){
     tab.setAttribute('aria-pressed',String(i===shopBatch));segment.append(tab);
   });
   root.append(header,segment);
-  const buy=[], checked=[];
-  for(const [key,item] of totals){
-    if(outstanding(item,w.checks[key])>0)buy.push([key,item]);
-    else checked.push([key,item]);
-  }
+  const [food,special,common]=groceryGroups(totals);
+  const pending=([key,item])=>outstanding(item,w.checks[key])>0;
+  const checked=[...food.items,...special.items].filter(entry=>!pending(entry));
   const shoppingGroup=(title,list)=>{
     const card=element('div',null,'card');card.append(element('h3',title,'shop-title'));
     for(const [key,item] of list){
@@ -600,15 +616,25 @@ function renderShop(){
     }
     return card;
   };
-  if (buy.length) root.append(shoppingGroup('待买',buy));
-  else root.append(element('p',totals.size?'这批食材都已勾选。':'这批还没有待采购的餐次。','card card-body muted'));
+  const foodToBuy=food.items.filter(pending);
+  const specialToBuy=special.items.filter(pending);
+  if (foodToBuy.length) root.append(shoppingGroup(food.title,foodToBuy));
+  if (specialToBuy.length) root.append(shoppingGroup(special.title,specialToBuy));
+  if (!totals.size) root.append(element('p','这批还没有待采购的餐次。','card card-body muted'));
+  else if (![...food.items,...special.items,...common.items].some(pending)) root.append(element('p','这批食材都已勾选。','card card-body muted'));
   if(checked.length)root.append(shoppingGroup('已买／家里已有',checked));
-  const extra=Object.entries(w.checks).filter(([k,v])=>k.startsWith(shopBatch+'|')&&v>(totals.get(k)?.amount??0));
+  const extra=Object.entries(w.checks).filter(([k,v])=>k.startsWith(shopBatch+'|')&&!groceryExcluded.has(k.split('|')[1])&&v>(totals.get(k)?.amount??0));
   if(extra.length){
     const section=element('div',null,'card card-body');section.append(element('h3','已买可留用'));
     extra.forEach(([k,v])=>{const [,name,unit]=k.split('|');section.append(element('p',name+' '+(v-(totals.get(k)?.amount??0))+unit,'muted'));});root.append(section);
   }
-  if(buy.length)setQuick('复制采购清单',()=>copyText(['我家午饭 · '+format(activeMonday)+'起',...buy.map(([key,item])=>item.name+' '+outstanding(item,w.checks[key])+item.unit)].join('\n'),'采购清单'));
+  if(common.items.length)root.append(shoppingGroup(common.title,[...common.items.filter(pending),...common.items.filter(entry=>!pending(entry))]));
+  const copyGroups=[food,special,common].flatMap(({title,items})=>{
+    const needed=items.filter(pending);
+    if(!needed.length)return [];
+    return ['',title,...needed.map(([key,item])=>item.name+' '+outstanding(item,w.checks[key])+item.unit)];
+  });
+  if(copyGroups.length)setQuick('复制采购清单',()=>copyText(['我家午饭 · '+format(activeMonday)+'起',...copyGroups].join('\n'),'采购清单'));
   return root;
 }
 function menuText(w){
