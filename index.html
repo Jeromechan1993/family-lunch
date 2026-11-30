@@ -37,7 +37,8 @@ main{padding:0 14px 106px;padding-bottom:calc(106px + env(safe-area-inset-bottom
 .dish+.dish,.shop-row+.shop-row{border-top:1px solid var(--line)}
 .dish .name{flex:1;min-width:0;text-align:left;background:transparent;border:0;padding:4px 0;color:var(--ink);overflow-wrap:anywhere;font-weight:700}
 .dish .name small{display:block;font-weight:400}
-.dish .accent{flex:none}
+.dish-actions{display:flex;flex:none;gap:4px}
+.dish-actions button{padding-inline:8px}
 .days button{padding:5px;min-width:0;font-size:15px}
 .day-open{width:100%;text-align:left;border:0;border-radius:0;padding:9px 12px;display:grid;grid-template-columns:70px 1fr;align-items:center;gap:9px}
 .day-open strong{display:block}
@@ -57,6 +58,7 @@ nav button{flex:1;min-height:48px;border-color:transparent;background:transparen
 nav button[aria-current]{border-color:#afbcaa;background:var(--soft)}
 #notice{min-height:0;color:var(--green);font-size:14px;margin:5px 0}
 #notice:empty{display:none}
+#notice button{margin-inline-start:6px}
 dialog{border:1px solid var(--line);border-radius:16px 16px 0 0;background:var(--card);color:var(--ink);width:min(100%,690px);max-width:none;max-height:87vh;margin:auto auto 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));overflow:auto}
 dialog::backdrop{background:#14251db0}
 dialog section>p{margin:7px 0}
@@ -230,16 +232,18 @@ const $ = id => document.getElementById(id);
 function week(date = activeMonday) {
   return saved.weeks[iso(date)] ??= {days:Array.from({length:5},newDay),checks:{}};
 }
-function save(message) {
+function save(message,action) {
   try {
     localStorage.setItem(storeKey,JSON.stringify(saved));
     storageOK = true;
   } catch { storageOK = false; }
   render();
-  notice(message);
+  notice(message,action);
 }
-function notice(message = '') {
-  $('notice').textContent = [message,!storageOK && '当前浏览器无法保存修改。'].filter(Boolean).join(' ');
+function notice(message = '',action) {
+  const area = $('notice');
+  area.textContent = [message,!storageOK && '当前浏览器无法保存修改。'].filter(Boolean).join(' ');
+  if (action) area.append(button('撤销',action,'quiet'));
 }
 function element(tag,text,className) {
   const node = document.createElement(tag);
@@ -362,6 +366,19 @@ function details(dish) {
   if (dish.chili === '另放') extra.push(element('p','辣椒可分开上桌。','muted'));
   openSheet(dish.name,tags,element('h3','三人份食材'),items,...extra);
 }
+function reroll(index,slot) {
+  const w = week();
+  const day = w.days[index];
+  if (isDone(day) || day.locks.includes(slot)) return;
+  const next = chooseCandidates(w,index,slot)[0];
+  if (!next) { notice('暂时没有其他可换的菜。'); return; }
+  const previous = day.plan[slot];
+  day.plan[slot] = next.id;
+  save('已换成'+next.name+'，买菜清单已更新。',() => {
+    day.plan[slot] = previous;
+    save('已撤销换菜。');
+  });
+}
 function swap(index,slot) {
   const w = week();
   const day = w.days[index];
@@ -411,7 +428,7 @@ function swap(index,slot) {
     }) : [element('p','这个条件下没有可换的菜。','muted')]));
   }
   search.oninput=list; cuisine.onchange=list; heat.onchange=list;
-  list(); openSheet('换这道菜',search,filters,results);
+  list(); openSheet('指定这道菜',search,filters,results);
 }
 function recordActual(index,names,skipped=false) {
   const w = week(), day = w.days[index];
@@ -475,9 +492,15 @@ function renderToday(){
       const dish=recipesById.get(id), row=element('div',null,'dish');
       const name=button(dish.name,()=>details(dish),'name');
       name.append(element('small',dish.slot+' · '+dish.cuisine+(clashes.includes(i)?' · 本周已吃':'')));
-      const change=button(d.locks.includes(i)?'已锁':'换这道',()=>swap(selectedDay,i),'accent');
-      change.disabled=d.locks.includes(i);
-      row.append(name,change); list.append(row);
+      const actions=element('div',null,'dish-actions');
+      if (d.locks.includes(i)) {
+        const locked=button('已锁',()=>{},'quiet');
+        locked.disabled=true;
+        actions.append(locked);
+      } else {
+        actions.append(button('换这道',()=>reroll(selectedDay,i),'accent'),button('选菜',()=>swap(selectedDay,i),'quiet'));
+      }
+      row.append(name,actions); list.append(row);
     });
     const actions=element('div',null,'actions');
     actions.append(button('改记实吃',()=>editActual(selectedDay),'quiet'),button('锁定菜式',()=>lockDish(selectedDay),'quiet'));
